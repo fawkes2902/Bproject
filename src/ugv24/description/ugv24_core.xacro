@@ -16,21 +16,21 @@
     </material>
 
     <!--chassis-->
-    <xacro:property name="chassis_mass" value="25.0" />         
-    <xacro:property name="chassis_width" value="0.1" />
-    <xacro:property name="chassis_height" value="0.08" />
-    <xacro:property name="chassis_length" value="0.4" />
+    <xacro:property name="chassis_mass" value="5.0" />         
+    <xacro:property name="chassis_width" value="0.072" />
+    <xacro:property name="chassis_height" value="0.120" />
+    <xacro:property name="chassis_length" value="0.260" />
 
     <!--wheel-->
-    <xacro:property name="wheel_radius" value="0.08" />
-    <xacro:property name="wheel_thickness" value="0.06" />
-    <xacro:property name="wheel_mass" value="8.0" />        
+    <xacro:property name="wheel_radius" value="0.030" />
+    <xacro:property name="wheel_thickness" value="0.026" />
+    <xacro:property name="wheel_mass" value="0.1" />        
     <xacro:property name="steering_mass" value="0.01" />
 
     <!--Size-->
-    <xacro:property name="track" value="0.24" />
-    <xacro:property name="wheel_base" value="0.3" />
-    <xacro:property name="fr_hub_length" value="0.01" />
+    <xacro:property name="track" value="0.120" />
+    <xacro:property name="wheel_base" value="0.135" />
+    <xacro:property name="fr_hub_length" value="0.019" />
 
     <!--joint's dynamics-->
     <xacro:property name="steer_fric" value="0.01" />
@@ -96,7 +96,7 @@
         <child link="fr_left_steer" />
         <axis xyz="0 0 1" />
         <dynamics friction="${steer_fric}" damping="${steer_damp}" />
-        <limit upper="0.7558" lower="-0.7558" effort="${steer_effort}" velocity="${steer_vel}" />
+        <limit upper="0.636" lower="-0.636" effort="${steer_effort}" velocity="${steer_vel}" />
     </joint>
     
     <link name="fr_left_steer">
@@ -105,7 +105,7 @@
         </xacro:inertial_cylinder>
     </link>
 
-    <!-- <joint name="fr_left_wheel_joint" type="continuous">
+    <joint name="fr_left_wheel_joint" type="continuous">
         <origin xyz="0 ${fr_hub_length + wheel_thickness/2} 0" rpy="${pi/2} 0 0" />
         <parent link="fr_left_steer" />
         <child link="fr_left_wheel" />
@@ -136,7 +136,7 @@
         <material>Gazebo/Red</material>
         <mu1 value="1.0"/>
         <mu2 value="1.0"/>
-    </gazebo> -->
+    </gazebo>
 
     <!-- FRONT RIGHT WHEEL -->
     <joint name="fr_right_steer_joint" type="revolute">
@@ -145,7 +145,7 @@
         <child link="fr_right_steer" />
         <axis xyz="0 0 1" />
         <dynamics friction="${steer_fric}" damping="${steer_damp}" />
-        <limit upper="0.7558" lower="-0.7558" effort="${steer_effort}" velocity="${steer_vel}" />
+        <limit upper="0.636" lower="-0.636" effort="${steer_effort}" velocity="${steer_vel}" />
     </joint>
 
     <link name="fr_right_steer">
@@ -154,7 +154,7 @@
         </xacro:inertial_cylinder>
     </link>
 
-    <!-- <joint name="fr_right_wheel_joint" type="continuous">
+    <joint name="fr_right_wheel_joint" type="continuous">
         <origin xyz="0 ${-(fr_hub_length + wheel_thickness/2)} 0" rpy="${-pi/2} 0 0" />
         <parent link="fr_right_steer" />
         <child link="fr_right_wheel" />
@@ -185,7 +185,7 @@
         <material>Gazebo/Red</material>
         <mu1 value="1.0"/>
         <mu2 value="1.0"/>
-    </gazebo> -->
+    </gazebo>
 
     <!-- REAR LEFT WHEEL -->
     <joint name="re_left_wheel_joint" type="continuous">

@@ -2,7 +2,7 @@
 # Xem xet xoa cac doan spin
 amcl:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     alpha1: 0.2
     alpha2: 0.2
     alpha3: 0.2
@@ -43,7 +43,7 @@ amcl:
 
 bt_navigator:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     global_frame: map
     robot_base_frame: base_link
     odom_topic: /odom
@@ -106,15 +106,15 @@ bt_navigator:
 
 bt_navigator_navigate_through_poses_rclcpp_node:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 bt_navigator_navigate_to_pose_rclcpp_node:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 controller_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     controller_frequency: 20.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
@@ -129,12 +129,12 @@ controller_server:
       movement_time_allowance: 10.0
     goal_checker:
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.01   #0.25
-      yaw_goal_tolerance: 0.1    #0.25
+      xy_goal_tolerance: 0.005   
+      yaw_goal_tolerance: 0.1    
       stateful: True
     FollowPath:
       plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
-      desired_linear_vel: 5.0       # 6
+      desired_linear_vel: 0.8       # van toc mong muon
       lookahead_dist: 1.2            # LAD
       min_lookahead_dist: 0.8        # LAD min
       max_lookahead_dist: 2.0       # LAD max
@@ -142,7 +142,7 @@ controller_server:
       rotate_to_heading_angular_vel: 0.5            #1.8
       transform_tolerance: 0.1                      # 0.1
       use_velocity_scaled_lookahead_dist: true       # Dieu chinh LAD theo van toc hay khong
-      min_approach_linear_velocity: 1.0              # vmin khi gan den muc tieu
+      min_approach_linear_velocity: 0.5              # vmin khi gan den muc tieu
       approach_velocity_scaling_dist: 1.0             # khoang cach con lai de bat dau giam toc
       use_collision_detection: true
       max_allowed_time_to_collision_up_to_carrot: 1.0     # ------------- DIEU CHINH
@@ -150,8 +150,8 @@ controller_server:
       use_fixed_curvature_lookahead: false            # Co dinh LAD de tinh do cong
       curvature_lookahead_dist: 1.0                   # LAD de xac dinh do cong
       use_cost_regulated_linear_velocity_scaling: true     # Dieu chinh van toc khi gan chuong ngai vat
-      regulated_linear_scaling_min_radius: 0.64              # 0.64------------- XEM XET!!!!!!!!!!!!!!!!!!!
-      regulated_linear_scaling_min_speed: 2.0              # ------------- 0.25
+      regulated_linear_scaling_min_radius: 0.3              # edit
+      regulated_linear_scaling_min_speed: 0.1              # ------------- 0.25
       use_rotate_to_heading: false
       allow_reversing: true
       rotate_to_heading_min_angle: 0.785
@@ -165,12 +165,12 @@ local_costmap:
       publish_frequency: 2.0
       global_frame: odom
       robot_base_frame: base_link
-      use_sim_time: True
+      use_sim_time: False
       rolling_window: true
       width: 3
       height: 3
       resolution: 0.05
-      robot_radius: 0.25
+      robot_radius: 0.140         # edit
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -208,7 +208,7 @@ global_costmap:
       publish_frequency: 1.0
       global_frame: map
       robot_base_frame: base_link
-      use_sim_time: True
+      use_sim_time: False
       robot_radius: 0.22
       resolution: 0.05
       track_unknown_space: true
@@ -238,14 +238,14 @@ global_costmap:
 
 map_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     # Overridden in launch by the "map" launch configuration or provided default value.
     # To use in yaml, remove the default "map" value in the tb3_simulation_launch.py file & provide full path to map below.
     yaml_filename: ""
 
 map_saver:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     save_map_timeout: 5.0
     free_thresh_default: 0.25
     occupied_thresh_default: 0.65
@@ -254,7 +254,7 @@ map_saver:
 planner_server:
   ros__parameters:
     planner_plugins: ["GridBased"]
-    use_sim_time: True
+    use_sim_time: False
 
     GridBased:
       plugin: "nav2_smac_planner/SmacPlannerHybrid" # In Iron and older versions, "/" was used instead of "::"
@@ -295,7 +295,7 @@ planner_server:
 
 smoother_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     smoother_plugins: ["simple_smoother"]
     simple_smoother:
       plugin: "nav2_smoother::SimpleSmoother"
@@ -322,7 +322,7 @@ behavior_server:
     global_frame: odom
     robot_base_frame: base_link
     transform_tolerance: 0.15
-    use_sim_time: true
+    use_sim_time: False
     simulate_ahead_time: 2.0
     max_rotational_vel: 1.0
     min_rotational_vel: 0.4
@@ -330,11 +330,11 @@ behavior_server:
 
 robot_state_publisher:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 waypoint_follower:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     loop_rate: 20
     stop_on_failure: false
     waypoint_task_executor_plugin: "wait_at_waypoint"
@@ -345,7 +345,7 @@ waypoint_follower:
 
 velocity_smoother:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     smoothing_frequency: 20.0
     scale_velocities: False
     feedback: "OPEN_LOOP"
