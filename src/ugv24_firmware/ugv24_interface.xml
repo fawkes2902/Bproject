@@ -1,0 +1,9 @@
+<library path="ugv24_firmware">
+    <class name="ugv24_firmware/UGV24Interface"
+            type="ugv24_firmware::UGV24Interface"
+            base_class_type="hardware_interface::SystemInterface">
+        <description>
+            UGV24 hardware interface compatible with electronic Ackermann drive 4x2: 1 steering servo + 1 traction motor
+        </description>
+    </class>
+</library>

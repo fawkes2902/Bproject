@@ -1,0 +1,7 @@
+e_ackermann_node:
+  ros__parameters:
+    # use_sim_time: true;
+    wheel_base: 0.2
+    track: 0.1
+    static_wheel_radius: 0.05
+    tire_def_coefficient: 1.0   # Tire deformation coefficient (rolling_wheel_radius = static_wheel_radius * tire_def_coefficient)

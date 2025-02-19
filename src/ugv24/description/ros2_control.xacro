@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<!-- !!!!!!!!!!! Trong phan duoi day se them state interface position vao re_wheel -->
+    <xacro:unless value="$(arg sim_mode)">
+        <ros2_control name="RealRobot" type="system">
+            <hardware>
+                <plugin>ugv24_firmware/UGV24Interface</plugin>
+                <param name="port">/dev/ttyUSB0</param>
+                <param name="transmission_ratio">1.5</param>
+                <param name="track">0.24</param>
+                <param name="wheel_base">0.3</param>
+            </hardware>
+            <joint name="re_right_wheel_joint">
+                <command_interface name="velocity">
+                    <param name="min">-15</param>
+                    <param name="max">15</param>
+                </command_interface>
+                <state_interface name="velocity"/>
+                <state_interface name="position"/>
+            </joint>
+            <joint name="re_left_wheel_joint">
+                <command_interface name="velocity">
+                    <param name="min">-15</param>
+                    <param name="max">15</param>
+                </command_interface>
+                <state_interface name="velocity"/>
+                <state_interface name="position"/>
+            </joint>
+            <joint name="fr_right_steer_joint">
+                <command_interface name="position">
+                    <param name="min">-0.7558</param>
+                    <param name="max">0.7558</param>
+                </command_interface>
+                <state_interface name="position"/>
+            </joint>
+            <joint name="fr_left_steer_joint">
+                <command_interface name="position">
+                    <param name="min">-0.7558</param>
+                    <param name="max">0.7558</param>
+                </command_interface>
+                <state_interface name="position"/>
+            </joint>
+        </ros2_control>
+    </xacro:unless>
+
+    <xacro:if value="$(arg sim_mode)">
+        <ros2_control name="GazeboSystem" type="system">
+            <hardware>
+                <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+            </hardware>
+           
+            <joint name="fr_left_steer_joint">
+                <command_interface name="position">
+                    <param name="min">-0.7558</param> 
+                    <param name="max">0.7558</param>  
+                </command_interface>
+                <state_interface name="position"/>
+            </joint>
+
+            <joint name="fr_right_steer_joint">
+                <command_interface name="position">
+                    <param name="min">-0.7558</param>
+                    <param name="max">0.7558</param>
+                </command_interface>
+                <state_interface name="position"/>
+            </joint>
+
+            <joint name="fr_left_wheel_joint">
+                <state_interface name="velocity"/>
+                <state_interface name="position"/>
+            </joint>
+
+            <joint name="fr_right_wheel_joint">
+                <state_interface name="velocity"/>
+                <state_interface name="position"/>
+            </joint>
+            
+            <joint name="re_left_wheel_joint">
+                <command_interface name="velocity">
+                    <param name="min">-10</param> 
+                    <param name="max">10</param>  
+                </command_interface>
+                <state_interface name="velocity"/>
+                <state_interface name="position"/>
+            </joint>
+
+            <joint name="re_right_wheel_joint">
+                <command_interface name="velocity">
+                    <param name="min">-10</param>
+                    <param name="max">10</param>
+                </command_interface>
+                <state_interface name="velocity"/>
+                <state_interface name="position"/>
+            </joint>
+      </ros2_control>
+  
+    </xacro:if>
+
+
+
+    <gazebo>
+        <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+            <parameters>$(find ugv24)/config/ugv24_controllers.yaml</parameters>
+            <parameters>$(find ugv24)/config/gaz_ros2_ctl_use_sim.yaml</parameters>
+        </plugin>
+    </gazebo>
+
+</robot>
