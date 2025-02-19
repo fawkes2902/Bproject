@@ -115,7 +115,7 @@ bt_navigator_navigate_to_pose_rclcpp_node:
 controller_server:
   ros__parameters:
     use_sim_time: False
-    controller_frequency: 5.0
+    controller_frequency: 5.0     # 20.0 Hz
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
     min_theta_velocity_threshold: 0.001
@@ -142,7 +142,7 @@ controller_server:
       rotate_to_heading_angular_vel: 0.5            #1.8
       transform_tolerance: 0.5                      # 0.1
       use_velocity_scaled_lookahead_dist: true       # Dieu chinh LAD theo van toc hay khong
-      min_approach_linear_velocity: 0.5              # vmin khi gan den muc tieu
+      min_approach_linear_velocity: 0.2              # vmin khi gan den muc tieu
       approach_velocity_scaling_dist: 1.0             # khoang cach con lai de bat dau giam toc
       use_collision_detection: true
       max_allowed_time_to_collision_up_to_carrot: 1.0     # ------------- DIEU CHINH
@@ -196,7 +196,7 @@ local_costmap:
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
-          obstacle_min_range: 0.0       
+          obstacle_min_range: 0.2       
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
