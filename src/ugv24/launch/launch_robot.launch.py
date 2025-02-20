@@ -52,7 +52,8 @@ def generate_launch_description():
         executable="ros2_control_node",
         parameters=[{'robot_description': robot_description},
                     controller_params_file],
-        remappings=[('/ackermann_cont/tf_odometry', '/tf'), ('/ackermann_cont/odometry', '/odom')]
+        remappings=[('/ackermann_cont/tf_odometry', '/tf'), ('/ackermann_cont/odometry', '/odom'),
+                    ('/ackermann_cont/reference_unstamped', '/cmd_vel')]
     )
 
     delayed_controller_manager = TimerAction(period=5.0, actions=[controller_manager])
