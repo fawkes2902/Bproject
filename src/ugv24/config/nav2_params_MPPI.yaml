@@ -2,7 +2,7 @@
 # Xem xet xoa cac doan spin
 amcl:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     alpha1: 0.2
     alpha2: 0.2
     alpha3: 0.2
@@ -43,7 +43,7 @@ amcl:
 
 bt_navigator:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     global_frame: map
     robot_base_frame: base_link
     odom_topic: /odom
@@ -106,15 +106,15 @@ bt_navigator:
 
 bt_navigator_navigate_through_poses_rclcpp_node:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 bt_navigator_navigate_to_pose_rclcpp_node:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 controller_server:
   ros__parameters:
-    controller_frequency: 30.0        # 30
+    controller_frequency: 10.0        # 30
     FollowPath:
       plugin: "nav2_mppi_controller::MPPIController"
       time_steps: 56      # So buoc thoi gian cho 1 mau trajectory
@@ -123,9 +123,9 @@ controller_server:
       vx_std: 0.2         # Cac gia tri do lech chuan cho Vx, Vy,...; cac gia tri min, max
       vy_std: 0.2
       wz_std: 0.4
-      vx_max: 6.0         # 0.5
-      vx_min: -3.0        # -0.35
-      vy_max: 0.5         # if holonomic
+      vx_max: 0.5         # 0.5
+      vx_min: -0.5        # -0.35
+      vy_max: 0.01         # if holonomic
       wz_max: 3.14         # 1.9
       iteration_count: 1    # >=1 (int)
       prune_distance: 1.7   # Khoang cach den diem can cat bo quy dao da di qua (giam tai cho qua trinh du bao)
@@ -146,7 +146,7 @@ controller_server:
       #   inversion_xy_tolerance: 0.2
       #   inversion_yaw_tolerance: 0.4
       AckermannConstraints:
-        min_turning_r: 0.64
+        min_turning_r: 0.3
       critics: ["ConstraintCritic", "CostCritic", "GoalCritic", "GoalAngleCritic", "PathAlignCritic", "PathFollowCritic", "PathAngleCritic", "PreferForwardCritic"] # Chua co thong tin
       ConstraintCritic:     # Danh gia tuan thu rang buoc dong hoc cuar robot
         enabled: true
@@ -229,16 +229,16 @@ controller_server:
 local_costmap:
   local_costmap:
     ros__parameters:
-      update_frequency: 5.0
+      update_frequency: 3.0
       publish_frequency: 2.0
       global_frame: odom
       robot_base_frame: base_link
-      use_sim_time: True
+      use_sim_time: False
       rolling_window: true
       width: 3
       height: 3
       resolution: 0.05
-      robot_radius: 0.25
+      robot_radius: 0.14
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -260,10 +260,10 @@ local_costmap:
           clearing: True
           marking: True
           data_type: "LaserScan"
-          raytrace_max_range: 3.0
-          raytrace_min_range: 0.0
-          obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+          # raytrace_max_range: 3.0
+          # raytrace_min_range: 0.0
+          # obstacle_max_range: 2.5
+          # obstacle_min_range: 0.0
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
@@ -276,8 +276,8 @@ global_costmap:
       publish_frequency: 1.0
       global_frame: map
       robot_base_frame: base_link
-      use_sim_time: True
-      robot_radius: 0.22
+      use_sim_time: False
+      robot_radius: 0.14
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
@@ -291,10 +291,10 @@ global_costmap:
           clearing: True
           marking: True
           data_type: "LaserScan"
-          raytrace_max_range: 5.0
-          raytrace_min_range: 0.0
-          obstacle_max_range: 10.0
-          obstacle_min_range: 0.0
+          # raytrace_max_range: 5.0
+          # raytrace_min_range: 0.0
+          # obstacle_max_range: 10.0
+          # obstacle_min_range: 0.0
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
@@ -306,14 +306,12 @@ global_costmap:
 
 map_server:
   ros__parameters:
-    use_sim_time: True
-    # Overridden in launch by the "map" launch configuration or provided default value.
-    # To use in yaml, remove the default "map" value in the tb3_simulation_launch.py file & provide full path to map below.
+    use_sim_time: False
     yaml_filename: ""
 
 map_saver:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     save_map_timeout: 5.0
     free_thresh_default: 0.25
     occupied_thresh_default: 0.65
@@ -322,7 +320,7 @@ map_saver:
 planner_server:
   ros__parameters:
     planner_plugins: ["GridBased"]
-    use_sim_time: True
+    use_sim_time: False
 
     GridBased:
       plugin: "nav2_smac_planner/SmacPlannerHybrid" # In Iron and older versions, "/" was used instead of "::"
@@ -330,7 +328,7 @@ planner_server:
       downsampling_factor: 1              # multiplier for the resolution of the costmap layer (e.g. 2 on a 5cm costmap would be 10cm)
       tolerance: 0.3                      # 0.25 dist-to-goal heuristic cost (distance) for valid tolerance endpoints if exact goal cannot be found.
       allow_unknown: true                 # allow traveling in unknown space
-      max_iterations: 1000000               # 1000000 maximum total iterations to search for before failing (in case unreachable), set to -1 to disable
+      max_iterations: 100000               # 1000000 maximum total iterations to search for before failing (in case unreachable), set to -1 to disable
       max_on_approach_iterations: 1000    # Maximum number of iterations after within tolerances to continue to try to find exact solution
       max_planning_time: 6.0              # 5.0 - max time in s for planner to plan, smooth
       motion_model_for_search: "REEDS_SHEPP"    # Hybrid-A* Dubin, Redds-Shepp
@@ -363,7 +361,7 @@ planner_server:
 
 smoother_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     smoother_plugins: ["simple_smoother"]
     simple_smoother:
       plugin: "nav2_smoother::SimpleSmoother"
@@ -390,7 +388,7 @@ behavior_server:
     global_frame: odom
     robot_base_frame: base_link
     transform_tolerance: 0.15
-    use_sim_time: true
+    use_sim_time: False
     simulate_ahead_time: 2.0
     max_rotational_vel: 1.0
     min_rotational_vel: 0.4
@@ -398,11 +396,11 @@ behavior_server:
 
 robot_state_publisher:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 waypoint_follower:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     loop_rate: 20
     stop_on_failure: false
     waypoint_task_executor_plugin: "wait_at_waypoint"
@@ -413,12 +411,12 @@ waypoint_follower:
 
 velocity_smoother:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     smoothing_frequency: 20.0
     scale_velocities: False
     feedback: "OPEN_LOOP"
-    max_velocity: [5.0, 0.0, 1.0]      #[0.26, 0.0, 1.0]
-    min_velocity: [-2.0, 0.0, -1.0]    #[-0.26, 0.0, -1.0]
+    max_velocity: [0.5, 0.0, 1.0]      
+    min_velocity: [-0.5, 0.0, -1.0]    
     max_accel: [2.5, 0.0, 3.2]
     max_decel: [-2.5, 0.0, -3.2]
     odom_topic: "odom"

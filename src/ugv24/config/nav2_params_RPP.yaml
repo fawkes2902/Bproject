@@ -114,8 +114,8 @@ controller_server:
   ros__parameters:
     use_sim_time: False
     controller_frequency: 10.0     
-    min_x_velocity_threshold: 0.01
-    min_y_velocity_threshold: 0.01   
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.001   
     min_theta_velocity_threshold: 0.001
     current_goal_checker: "goal_checker"
     progress_checker_plugins: ["progress_checker"] 
@@ -160,7 +160,7 @@ controller_server:
 local_costmap:
   local_costmap:
     ros__parameters:
-      update_frequency: 5.0     
+      update_frequency: 3.0     
       publish_frequency: 2.0    
       global_frame: odom
       robot_base_frame: base_link
@@ -209,7 +209,7 @@ global_costmap:
       robot_base_frame: base_link
       use_sim_time: False
       robot_radius: 0.14
-      resolution: 0.1
+      resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
       obstacle_layer:
