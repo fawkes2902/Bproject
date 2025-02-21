@@ -16,10 +16,6 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
 
-
-    # Include the robot_state_publisher launch file, provided by our own package. Force sim time to be enabled
-    # !!! MAKE SURE YOU SET THE PACKAGE NAME CORRECTLY !!!
-
     package_name='ugv24' 
 
     rsp = IncludeLaunchDescription(
@@ -53,7 +49,7 @@ def generate_launch_description():
         parameters=[{'robot_description': robot_description},
                     controller_params_file],
         remappings=[('/ackermann_cont/tf_odometry', '/tf'), ('/ackermann_cont/odometry', '/odom'),
-                    ('/ackermann_cont/reference_unstamped', '/cmd_vel')]
+                    ('/ackermann_cont/reference_unstamped', '/cmd_vel')]    # remap vi topic mac dinh xuat ra cua controller co ten khac
     )
 
     delayed_controller_manager = TimerAction(period=5.0, actions=[controller_manager])
@@ -84,7 +80,6 @@ def generate_launch_description():
         )
     )
 
-    # Launch them all!
     return LaunchDescription([
         rsp,
         # joystick,
