@@ -234,7 +234,10 @@ hardware_interface::return_type UGV24Interface::write(const rclcpp::Time & time,
         RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Command string to Arduino: " << message_stream.str());
         if (velocity_commands_.at(0) == velocity_commands_.at(1))
         {
-            RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re left wheel vel and Re right wheel vel are not the same!");
+            RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re left wheel vel and Re right wheel vel are the same!");
+        } else {
+            RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re LEFT wheel vel: " << std::to_string(velocity_commands_.at(1)) <<
+                "; Re RIGHT wheel vel: " << std::to_string(velocity_commands_.at(0)));
         }
         last_log_cmd_time_ = now_cmd;
     }
