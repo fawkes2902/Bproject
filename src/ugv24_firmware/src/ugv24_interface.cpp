@@ -232,6 +232,10 @@ hardware_interface::return_type UGV24Interface::write(const rclcpp::Time & time,
     if (now_cmd - last_log_cmd_time_ >= rclcpp::Duration::from_seconds(1.0)) 
     {
         RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Command string to Arduino: " << message_stream.str());
+        if (velocity_commands_.at(0) == velocity_commands_.at(1))
+        {
+            RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re left wheel vel and Re right wheel vel are not the same!");
+        }
         last_log_cmd_time_ = now_cmd;
     }
     // -------------------- DEBUG END
