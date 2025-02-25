@@ -70,10 +70,10 @@ CallbackReturn UGV24Interface::on_init(const hardware_interface::HardwareInfo & 
     {
         YAML::Node config = YAML::LoadFile(yaml_file);
         servo_ = config["lookup_table"]["servo"].as<std::vector<double>>();
-        right_steer_joint_ = config["lookup_table"]["left_steer_joint"].as<std::vector<double>>();
+        right_steer_joint_ = config["lookup_table"]["right_steer_joint"].as<std::vector<double>>();
         if (servo_.size() != right_steer_joint_.size()) {
             RCLCPP_ERROR(rclcpp::get_logger("UGV24Interface"),
-                        "No. servo_ vs left_steer_joint_ does not match in file lookup_table.yaml!");
+                        "No. servo_ vs right_steer_joint_ does not match in file lookup_table.yaml!");
             return hardware_interface::CallbackReturn::ERROR;
         }
     }
