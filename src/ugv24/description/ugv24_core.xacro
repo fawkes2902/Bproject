@@ -16,7 +16,7 @@
     </material>
 
     <!--chassis-->
-    <xacro:property name="chassis_mass" value="5.0" />         
+    <xacro:property name="chassis_mass" value="20.0" />        
     <xacro:property name="chassis_width" value="0.072" />
     <xacro:property name="chassis_height" value="0.120" />
     <xacro:property name="chassis_length" value="0.260" />
@@ -24,7 +24,7 @@
     <!--wheel-->
     <xacro:property name="wheel_radius" value="0.030" />
     <xacro:property name="wheel_thickness" value="0.026" />
-    <xacro:property name="wheel_mass" value="0.1" />        
+    <xacro:property name="wheel_mass" value="3.0" />        
     <xacro:property name="steering_mass" value="0.01" />
 
     <!--Size-->
@@ -36,7 +36,7 @@
     <xacro:property name="steer_fric" value="0.01" />
     <xacro:property name="steer_damp" value="2.0" />  
     <xacro:property name="rolling_fric" value="0.001" />  
-    <xacro:property name="rolling_damp" value="0.5" />      
+    <xacro:property name="rolling_damp" value="0.05" />      
 
     <!--joint's limit-->
     <xacro:property name="steer_effort" value="50" />
@@ -105,7 +105,7 @@
         </xacro:inertial_cylinder>
     </link>
 
-    <!-- <joint name="fr_left_wheel_joint" type="continuous">
+    <joint name="fr_left_wheel_joint" type="continuous">
         <origin xyz="0 ${fr_hub_length + wheel_thickness/2} 0" rpy="${pi/2} 0 0" />
         <parent link="fr_left_steer" />
         <child link="fr_left_wheel" />
@@ -136,7 +136,7 @@
         <material>Gazebo/Red</material>
         <mu1 value="1.0"/>
         <mu2 value="1.0"/>
-    </gazebo> -->
+    </gazebo>
 
     <!-- FRONT RIGHT WHEEL -->
     <joint name="fr_right_steer_joint" type="revolute">
@@ -154,7 +154,7 @@
         </xacro:inertial_cylinder>
     </link>
 
-    <!-- <joint name="fr_right_wheel_joint" type="continuous">
+    <joint name="fr_right_wheel_joint" type="continuous">
         <origin xyz="0 ${-(fr_hub_length + wheel_thickness/2)} 0" rpy="${-pi/2} 0 0" />
         <parent link="fr_right_steer" />
         <child link="fr_right_wheel" />
@@ -185,7 +185,7 @@
         <material>Gazebo/Red</material>
         <mu1 value="1.0"/>
         <mu2 value="1.0"/>
-    </gazebo> -->
+    </gazebo>
 
     <!-- REAR LEFT WHEEL -->
     <joint name="re_left_wheel_joint" type="continuous">
