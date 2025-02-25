@@ -203,9 +203,7 @@ hardware_interface::return_type UGV24Interface::read(const rclcpp::Time & time, 
         // -------------------- DEBUG END
 
         last_run_ = rclcpp::Clock().now();
-    } else {
-        RCLCPP_FATAL_STREAM(rclcpp::get_logger("UGV24Interface"), "Nothing to read!");
-    }
+    } 
     
     return hardware_interface::return_type::OK;
 }
