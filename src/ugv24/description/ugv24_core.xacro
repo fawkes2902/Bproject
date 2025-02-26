@@ -16,7 +16,7 @@
     </material>
 
     <!--chassis-->
-    <xacro:property name="chassis_mass" value="20.0" />        
+    <xacro:property name="chassis_mass" value="5.0" />        
     <xacro:property name="chassis_width" value="0.072" />
     <xacro:property name="chassis_height" value="0.120" />
     <xacro:property name="chassis_length" value="0.260" />
@@ -24,7 +24,7 @@
     <!--wheel-->
     <xacro:property name="wheel_radius" value="0.030" />
     <xacro:property name="wheel_thickness" value="0.026" />
-    <xacro:property name="wheel_mass" value="3.0" />        
+    <xacro:property name="wheel_mass" value="0.2" />        
     <xacro:property name="steering_mass" value="0.01" />
 
     <!--Size-->
