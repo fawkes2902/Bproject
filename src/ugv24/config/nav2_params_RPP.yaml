@@ -133,7 +133,7 @@ controller_server:
       stateful: True
     FollowPath:
       plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
-      desired_linear_vel: 0.6       # van toc mong muon
+      desired_linear_vel: 1.5       # van toc mong muon
       lookahead_dist: 0.8            # LAD
       min_lookahead_dist: 0.4        # LAD min
       max_lookahead_dist: 1.2       # LAD max
@@ -141,7 +141,7 @@ controller_server:
       rotate_to_heading_angular_vel: 0.25            
       transform_tolerance: 0.2                      # 0.1
       use_velocity_scaled_lookahead_dist: false       # Dieu chinh LAD theo van toc hay khong
-      min_approach_linear_velocity: 0.2              # vmin khi gan den muc tieu
+      min_approach_linear_velocity: 1.0              # vmin khi gan den muc tieu
       approach_velocity_scaling_dist: 0.6             # khoang cach con lai de bat dau giam toc
       use_collision_detection: true                   # Su dung phat hien vat can hay khong
       max_allowed_time_to_collision_up_to_carrot: 1.0     # ------------- DIEU CHINH
@@ -347,8 +347,8 @@ velocity_smoother:
     smoothing_frequency: 20.0
     scale_velocities: False
     feedback: "OPEN_LOOP"
-    max_velocity: [0.6, 0.0, 1.0]      
-    min_velocity: [-0.6, 0.0, -1.0]    
+    max_velocity: [3.0, 0.0, 3.0]      
+    min_velocity: [-3.0, 0.0, -3.0]    
     max_accel: [2.5, 0.0, 3.2]
     max_decel: [-2.5, 0.0, -3.2]
     odom_topic: "odom"
