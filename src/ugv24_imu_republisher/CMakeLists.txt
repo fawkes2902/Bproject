@@ -15,10 +15,10 @@ include_directories(include)
 add_executable(imu_republisher src/imu_republisher.cpp)
 ament_target_dependencies(imu_republisher rclcpp sensor_msgs)
 
-install(
-  DIRECTORY include
-  DESTINATION include
-)
+# install(
+#   DIRECTORY include
+#   DESTINATION include
+# )
 
 install(TARGETS 
   imu_republisher
