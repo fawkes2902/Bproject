@@ -7,7 +7,7 @@
             <hardware>
                 <plugin>ugv24_firmware/UGV24Interface</plugin>
                 <param name="port">/dev/ttyUSB0</param>
-                <param name="transmission_ratio">1.25</param>
+                <param name="transmission_ratio">1.0</param>
                 <param name="track">0.120</param>
                 <param name="wheel_base">0.135</param>
             </hardware>

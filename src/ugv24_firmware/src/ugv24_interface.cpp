@@ -179,12 +179,15 @@ hardware_interface::return_type UGV24Interface::read(const rclcpp::Time & time, 
         std::string res;
         while (std::getline(ss, res, ','))
         {
-            if (res.at(0) == 't')  
+            if (res.at(0) == 'r')  
             {
                 velocity_states_.at(0) = std::stod(res.substr(1, res.size())) / transmission_ratio_;
-                velocity_states_.at(1) = velocity_states_.at(0);
-                position_states_.at(0) += velocity_states_.at(0) * dt;      
-                position_states_.at(1) = position_states_.at(0);        
+                position_states_.at(0) += velocity_states_.at(0) * dt;        
+            }
+            else if (res.at(0) == 'l')
+            {
+                velocity_states_.at(1) = std::stod(res.substr(1, res.size())) / transmission_ratio_;
+                position_states_.at(1) += velocity_states_.at(1) * dt;
             }
             else if (res.at(0) == 's')
             {
@@ -211,21 +214,33 @@ hardware_interface::return_type UGV24Interface::read(const rclcpp::Time & time, 
 hardware_interface::return_type UGV24Interface::write(const rclcpp::Time & time, const rclcpp::Duration & period)
 {
     std::stringstream message_stream;
-    std::string traction_motor_sign = velocity_commands_.at(0) >= 0 ? "+" : "-";
-    std::string compensate_zeros_traction_motor = "";
+    std::string rear_right_motor_sign = velocity_commands_.at(0) >= 0 ? "+" : "-";
+    std::string rear_left_motor_sign = velocity_commands_.at(1) >= 0 ? "+" : "-";    
+    std::string compensate_zeros_rear_right_motor = "";
+    std::string compensate_zeros_rear_left_motor = "";
 
     if ((std::abs(velocity_commands_.at(0)) * transmission_ratio_) < 10.0)
     {
-        compensate_zeros_traction_motor = "0";
+        compensate_zeros_rear_right_motor = "0";
     } 
     else
     {
-        compensate_zeros_traction_motor = "";
+        compensate_zeros_rear_right_motor = "";
     }
 
-    message_stream << std::fixed << std::setprecision(3) << "t" << traction_motor_sign <<
-        compensate_zeros_traction_motor << std::abs(velocity_commands_.at(0)) * transmission_ratio_ << 
-            ",s" << "+0" << convert_angle(position_commands_.at(0), right_steer_joint_, servo_) << ",";
+    if ((std::abs(velocity_commands_.at(1)) * transmission_ratio_) < 10.0)
+    {
+        compensate_zeros_rear_left_motor = "0";
+    } 
+    else
+    {
+        compensate_zeros_rear_left_motor = "";
+    }
+
+    message_stream << std::fixed << std::setprecision(3) << "r" << rear_right_motor_sign <<
+        compensate_zeros_rear_right_motor << std::abs(velocity_commands_.at(0)) * transmission_ratio_ << 
+            ",l" << rear_left_motor_sign << compensate_zeros_rear_left_motor << std::abs(velocity_commands_.at(1)) * transmission_ratio_ << 
+                ",s" << "+0" << convert_angle(position_commands_.at(0), right_steer_joint_, servo_) << ",";
 
     // -------------------- DEBUG
     rclcpp::Time now_cmd = rclcpp::Clock().now();
@@ -236,8 +251,8 @@ hardware_interface::return_type UGV24Interface::write(const rclcpp::Time & time,
         {
             RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re left wheel vel and Re right wheel vel are the same!");
         } else {
-            RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re LEFT wheel vel: " << std::to_string(velocity_commands_.at(1)) <<
-                "; Re RIGHT wheel vel: " << std::to_string(velocity_commands_.at(0)));
+            RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re RIGHT wheel vel: " << std::to_string(velocity_commands_.at(0)) <<
+                "; Re LEFT wheel vel: " << std::to_string(velocity_commands_.at(1)));
         }
         last_log_cmd_time_ = now_cmd;
     }
