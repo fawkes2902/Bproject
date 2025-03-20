@@ -48,7 +48,7 @@ def generate_launch_description():
         executable="ros2_control_node",
         parameters=[{'robot_description': robot_description},
                     controller_params_file],
-        remappings=[('/ackermann_cont/tf_odometry', '/tf'), ('/ackermann_cont/odometry', '/odom'),
+        remappings=[('/ackermann_cont/tf_odometry', '/tf'), ('/ackermann_cont/odometry', '/odom_noisy'),    # Remap thanh /odom neu khong dung robot_localization
                     ('/ackermann_cont/reference_unstamped', '/cmd_vel')]    # remap vi topic mac dinh xuat ra cua controller co ten khac
     )
 
@@ -80,11 +80,25 @@ def generate_launch_description():
         )
     )
 
+    localization_launch_file = IncludeLaunchDescription(
+                PythonLaunchDescriptionSource([os.path.join(
+                    get_package_share_directory(package_name),'launch','localization_launch.py'
+                )]), 
+    )
+
+    delayed_robot_localization = RegisterEventHandler(
+        event_handler=OnProcessStart(
+            target_action=ackermann_drive_spawner,
+            on_start=[localization_launch_file],
+        )
+    )    
+
     return LaunchDescription([
         rsp,
         # joystick,
         # twist_mux,
         delayed_controller_manager,
         delayed_ackermann_drive_spawner,
-        delayed_joint_broad_spawner
+        delayed_joint_broad_spawner,
+        # delayed_robot_localization
     ])

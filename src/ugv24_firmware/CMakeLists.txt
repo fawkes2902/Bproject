@@ -9,7 +9,9 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif()
 
 find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclpy REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(hardware_interface REQUIRED)
 find_package(pluginlib REQUIRED)
@@ -17,6 +19,8 @@ find_package(rclcpp_lifecycle REQUIRED)
 find_package(yaml-cpp REQUIRED)
 
 pkg_check_modules(SERIAL libserial)
+
+ament_python_install_package(${PROJECT_NAME})
 
 add_library(${PROJECT_NAME} SHARED
     src/ugv24_interface.cpp
@@ -51,6 +55,7 @@ install(
 )
 
 install(PROGRAMS
+    ${PROJECT_NAME}/read_mpu6050.py
     DESTINATION lib/${PROJECT_NAME}
 )
 
