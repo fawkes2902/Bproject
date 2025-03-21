@@ -3,7 +3,8 @@ import rclpy.time
 import smbus
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+# from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Imu
 
 PWR_MGMT_1   = 0x6B
@@ -19,6 +20,10 @@ GYRO_YOUT_H  = 0x45
 GYRO_ZOUT_H  = 0x47
 DEVICE_ADDRESS = 0x68
 
+qos_profile_data = QoSProfile(
+    depth=10,
+    reliability=ReliabilityPolicy.RELIABLE
+)
 
 class MPU6050_Driver(Node):
 
@@ -30,7 +35,7 @@ class MPU6050_Driver(Node):
         self.init_i2c()
 
         # ROS 2 Interface
-        self.imu_pub_ = self.create_publisher(Imu, "/imu/out", qos_profile=qos_profile_sensor_data)
+        self.imu_pub_ = self.create_publisher(Imu, "/imu/out", qos_profile=qos_profile_data)     # qos_profile=qos_profile_sensor_data
         self.imu_msg_ = Imu()
         self.imu_msg_.header.frame_id = "base_footprint"
         self.frequency_ = 0.01

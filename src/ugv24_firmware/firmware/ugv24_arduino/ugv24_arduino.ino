@@ -209,7 +209,7 @@ void loop() {
     Re_LEFT_encoder_counter = 0;
 
     // Converting 
-    steering_servo_cmd = steering_servo_cmd_pos / M_PI * 180;
+    steering_servo_cmd = 180 - steering_servo_cmd_pos / M_PI * 180;
 
     // Write commands
     analogWrite(L298N_enA, abs(Re_RIGHT_motor_cmd));
