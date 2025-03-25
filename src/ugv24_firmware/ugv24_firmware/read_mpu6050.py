@@ -59,7 +59,7 @@ class MPU6050_Driver(Node):
             # Full scale range +/- 250 degree/C as per sensitivity scale factor     
             self.imu_msg_.linear_acceleration.x = acc_x / 1670.13
             self.imu_msg_.linear_acceleration.y = acc_y / 1670.13
-            self.imu_msg_.linear_acceleration.z = acc_z / 1670.13
+            self.imu_msg_.linear_acceleration.z = -1 * acc_z / 1670.13
             self.imu_msg_.angular_velocity.x = gyro_x / 7509.55
             self.imu_msg_.angular_velocity.y = gyro_y / 7509.55
             self.imu_msg_.angular_velocity.z = gyro_z / 7509.55
