@@ -57,8 +57,8 @@ class MPU6050_Driver(Node):
             gyro_z = self.read_raw_data(GYRO_ZOUT_H)
             
             # Full scale range +/- 250 degree/C as per sensitivity scale factor     
-            self.imu_msg_.linear_acceleration.x = acc_x / 1791.947
-            self.imu_msg_.linear_acceleration.y = acc_y / 1791.947
+            self.imu_msg_.linear_acceleration.x = -1 * acc_x / 1791.947
+            self.imu_msg_.linear_acceleration.y = -1 * acc_y / 1791.947
             self.imu_msg_.linear_acceleration.z = -1 * acc_z / 1791.947
             self.imu_msg_.angular_velocity.x = gyro_x / 7509.55
             self.imu_msg_.angular_velocity.y = gyro_y / 7509.55
