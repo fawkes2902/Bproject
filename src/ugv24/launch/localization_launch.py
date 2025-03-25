@@ -14,8 +14,8 @@ def generate_launch_description():
     static_transform_publisher = Node(
         package="tf2_ros",
         executable="static_transform_publisher",
-        arguments=["--x", "0", "--y", "0","--z", "-60",
-                   "--qx", "0", "--qy", "0", "--qz", "0", "--qw", "1",
+        arguments=["--x", "0", "--y", "0","--z", "0",
+                   "--qx", "0", "--qy", "0", "--qz", "1", "--qw", "0",
                    "--frame-id", "base_link",
                    "--child-frame-id", "imu_link"],
     )
