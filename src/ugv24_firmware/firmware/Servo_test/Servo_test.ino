@@ -10,13 +10,20 @@ void setup() {
 }
 
 void loop() {
-  for (pos = 90; pos <= 115; pos += 1) { // goes from 0 degrees to 180 degrees
-    // in steps of 1 degree
-    myservo.write(pos);              // tell servo to go to position in variable 'pos'
-    delay(3000);                       // waits 15 ms for the servo to reach the position
-  }
-  for (pos = 90; pos >= 75; pos -= 1) { // goes from 180 degrees to 0 degrees
-    myservo.write(pos);              // tell servo to go to position in variable 'pos'
-    delay(3000);                       // waits 15 ms for the servo to reach the position
-  }
+  myservo.write(90);
+  delay(10000);
+  myservo.write(50);
+  delay(3000);  
+  myservo.write(45);
+  delay(10000);  
+  // for (pos = 90; pos <= 130; pos += 5) { // goes from 0 degrees to 180 degrees
+  //   // in steps of 1 degree
+  //   myservo.write(pos);              // tell servo to go to position in variable 'pos'
+  //   delay(10000);                       // waits 15 ms for the servo to reach the position
+  // }
+  // delay(5000);
+  // for (pos = 90; pos >= 45; pos -= 5) { // goes from 180 degrees to 0 degrees
+  //   myservo.write(pos);              // tell servo to go to position in variable 'pos'
+  //   delay(10000);                       // waits 15 ms for the servo to reach the position
+  // }
 }

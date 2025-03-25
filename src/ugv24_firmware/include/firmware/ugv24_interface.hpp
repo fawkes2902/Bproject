@@ -57,8 +57,10 @@ private:
     rclcpp::Time last_run_;
 
     double convert_angle(const double &key_value, const std::vector<double> &input_angle, const std::vector<double> &output_angle);
+    double servo_write_;
     std::vector<double> servo_;
     std::vector<double> right_steer_joint_;
+    std::vector<double> left_steer_joint_;
     YAML::Node config;
 
     double acot(const double &angle);

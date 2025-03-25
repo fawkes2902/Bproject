@@ -71,9 +71,11 @@ CallbackReturn UGV24Interface::on_init(const hardware_interface::HardwareInfo & 
         YAML::Node config = YAML::LoadFile(yaml_file);
         servo_ = config["lookup_table"]["servo"].as<std::vector<double>>();
         right_steer_joint_ = config["lookup_table"]["right_steer_joint"].as<std::vector<double>>();
-        if (servo_.size() != right_steer_joint_.size()) {
+        left_steer_joint_ = config["lookup_table"]["left_steer_joint"].as<std::vector<double>>();
+
+        if ((servo_.size() != right_steer_joint_.size()) || (servo_.size() != left_steer_joint_.size())) {
             RCLCPP_ERROR(rclcpp::get_logger("UGV24Interface"),
-                        "No. servo_ vs right_steer_joint_ does not match in file lookup_table.yaml!");
+                        "No. servo_ vs right_steer_joint_ (left_steer_joint_) does not match in file lookup_table.yaml!");
             return hardware_interface::CallbackReturn::ERROR;
         }
     }
@@ -192,7 +194,7 @@ hardware_interface::return_type UGV24Interface::read(const rclcpp::Time & time, 
             else if (res.at(0) == 's')
             {
                 position_states_.at(2) = convert_angle(std::stod(res.substr(1, res.size())), servo_, right_steer_joint_);
-                position_states_.at(3) = acot(track_ / wheel_base_ + 1 / tan(position_states_.at(2)));      
+                position_states_.at(3) = convert_angle(std::stod(res.substr(1, res.size())), servo_, left_steer_joint_);      
             }
         }
 
@@ -237,10 +239,11 @@ hardware_interface::return_type UGV24Interface::write(const rclcpp::Time & time,
         compensate_zeros_rear_left_motor = "";
     }
 
+    servo_write_ = (convert_angle(position_commands_.at(0), right_steer_joint_, servo_) + convert_angle(position_commands_.at(1), left_steer_joint_, servo_)) / 2;
     message_stream << std::fixed << std::setprecision(3) << "r" << rear_right_motor_sign <<
         compensate_zeros_rear_right_motor << std::abs(velocity_commands_.at(0)) * transmission_ratio_ << 
             ",l" << rear_left_motor_sign << compensate_zeros_rear_left_motor << std::abs(velocity_commands_.at(1)) * transmission_ratio_ << 
-                ",s" << "+0" << convert_angle(position_commands_.at(0), right_steer_joint_, servo_) << ",";
+                ",s" << "+0" << servo_write_ << ",";
 
     // -------------------- DEBUG
     rclcpp::Time now_cmd = rclcpp::Clock().now();
