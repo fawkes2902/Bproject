@@ -12,7 +12,7 @@ def generate_launch_description():
     laser_localization_node = Node(
         package="ros2_laser_scan_matcher",
         executable="laser_scan_matcher",
-        name="laser_scane_matcher_node",
+        name="laser_scan_matcher_node",
         output="screen",
         parameters=[laser_localization_config],
     )
