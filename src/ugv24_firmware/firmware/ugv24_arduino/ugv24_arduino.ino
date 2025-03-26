@@ -180,8 +180,8 @@ void loop() {
         value_idx++;
       }
     }
-  }
-
+  } 
+  
   // Encoder
   unsigned long current_millis = millis();
   if (current_millis - last_millis >= interval) {
