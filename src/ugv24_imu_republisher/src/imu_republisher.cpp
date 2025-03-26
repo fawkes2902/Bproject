@@ -10,6 +10,7 @@ void imuCallback(const sensor_msgs::msg::Imu &imu)
   sensor_msgs::msg::Imu new_imu;
   new_imu = imu;
   new_imu.header.frame_id = "imu_link";
+  new_imu.linear_acceleration.z = 0;
   imu_pub->publish(new_imu);
 }
 
