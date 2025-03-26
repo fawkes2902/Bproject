@@ -92,6 +92,17 @@ ekf_filter_node:
       odom0_relative: false
       odom0_pose_use_child_frame: false
 
+      # LIDAR-based Yaw from SLAM
+      pose0: /laser_odom
+      pose0_config: [false, false, false, 
+                    false, false, true,  
+                    false, false, false, 
+                    false, false, false, 
+                    false, false, false] 
+      pose0_differential: false
+      pose0_relative: false
+      pose0_queue_size: 7
+
       # [ADVANCED] The process noise covariance matrix can be difficult to tune, and can vary for each application, so it is
       # exposed as a configuration parameter. This matrix represents the noise we add to the total error after each
       # prediction step. The better the omnidirectional motion model matches your system, the smaller these values can be.
