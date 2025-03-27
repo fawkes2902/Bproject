@@ -92,25 +92,11 @@ def generate_launch_description():
                 )]), 
     )
 
-    delayed_laser_localization = RegisterEventHandler(
-        event_handler=OnProcessStart(
-            target_action=lidar_launch_file,
-            on_start=[laser_localization_file],
-        )
-    )  
-
     localization_launch_file = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
                     get_package_share_directory(package_name),'launch','localization_launch.py'
                 )]), 
-    )
-
-    delayed_robot_localization = RegisterEventHandler(
-        event_handler=OnProcessStart(
-            target_action=laser_localization_file,
-            on_start=[localization_launch_file],
-        )
-    )    
+    ) 
 
     return LaunchDescription([
         rsp,
@@ -120,6 +106,6 @@ def generate_launch_description():
         delayed_ackermann_drive_spawner,
         delayed_joint_broad_spawner,
         lidar_launch_file,
-        delayed_laser_localization,
-        delayed_robot_localization,
+        laser_localization_file,
+        localization_launch_file,
     ])
