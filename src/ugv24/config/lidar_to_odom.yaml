@@ -1,6 +1,6 @@
 laser_scan_matcher_node:
     ros__parameters:
-      publish_odom: "laser_odom"    # If publish odometry from laser_scan. Empty if not, otherwise name of the topic
+      publish_odom: "laser_odom_pose"    # If publish odometry from laser_scan. Empty if not, otherwise name of the topic
       publish_tf: false             # If publish tf odom->base_link
       base_frame: "base_link"       # Frame's name of the robot base. Usually "base_link"
       odom_frame: "odom"            # Frame's name of the odom. Usually "odom"

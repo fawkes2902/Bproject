@@ -9,9 +9,10 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 
 add_executable(laser_scan_matcher_republisher src/laser_scan_matcher_republisher.cpp)
-ament_target_dependencies(laser_scan_matcher_republisher rclcpp geometry_msgs)
+ament_target_dependencies(laser_scan_matcher_republisher rclcpp geometry_msgs nav_msgs)
 
 install(TARGETS 
   laser_scan_matcher_republisher 
