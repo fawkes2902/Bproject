@@ -52,7 +52,7 @@ def generate_launch_description():
                     ('/ackermann_cont/reference_unstamped', '/cmd_vel')]    # remap vi topic mac dinh xuat ra cua controller co ten khac
     )
 
-    delayed_controller_manager = TimerAction(period=5.0, actions=[controller_manager])
+    delayed_controller_manager = TimerAction(period=3.0, actions=[controller_manager])
 
     ackermann_drive_spawner = Node(
         package="controller_manager",
@@ -86,17 +86,23 @@ def generate_launch_description():
                 )]), 
     )
 
+    delayed_lidar = TimerAction(period=5.0, actions=[lidar_launch_file])
+
     laser_localization_file = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
                     get_package_share_directory(package_name),'launch','laser_localization_launch.py'
                 )]), 
     )
 
+    delayed_laser_localization = TimerAction(period=6.0, actions=[laser_localization_file])
+
     localization_launch_file = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
                     get_package_share_directory(package_name),'launch','localization_launch.py'
                 )]), 
     ) 
+
+    delayed_localization = TimerAction(period=7.0, actions=[localization_launch_file])
 
     return LaunchDescription([
         rsp,
@@ -105,7 +111,7 @@ def generate_launch_description():
         delayed_controller_manager,
         delayed_ackermann_drive_spawner,
         delayed_joint_broad_spawner,
-        lidar_launch_file,
-        laser_localization_file,
-        localization_launch_file,
+        delayed_lidar,
+        delayed_laser_localization,
+        delayed_localization,
     ])
