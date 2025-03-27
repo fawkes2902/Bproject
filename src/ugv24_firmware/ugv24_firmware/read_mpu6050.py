@@ -38,7 +38,7 @@ class MPU6050_Driver(Node):
         self.imu_pub_ = self.create_publisher(Imu, "/imu/out", qos_profile=qos_profile_data)     # qos_profile=qos_profile_sensor_data
         self.imu_msg_ = Imu()
         self.imu_msg_.header.frame_id = "base_footprint"
-        self.frequency_ = 0.01
+        self.frequency_ = 0.02
         self.timer_ = self.create_timer(self.frequency_, self.timerCallback)
 
     def timerCallback(self):
