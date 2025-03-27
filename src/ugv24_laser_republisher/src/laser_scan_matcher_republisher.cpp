@@ -17,7 +17,7 @@ public:
         );
 
         laser_pose_pub_ = this->create_publisher<geometry_msgs::msg::PoseWithCovarianceStamped>("/laser_pose", 10);
-        laser_odom_pub_ = this->create_publisher<nav_msgs::msg::Odometry>("/laser_odom1", 10);
+        laser_odom_pub_ = this->create_publisher<nav_msgs::msg::Odometry>("/laser_odom", 10);
     }
 
 private:
