@@ -17,6 +17,12 @@ def generate_launch_description():
         parameters=[laser_localization_config],
     )
 
+    laser_republisher_pose = Node(
+        package="ugv24_laser_republisher",
+        executable="laser_scan_matcher_republisher",
+    )
+
     return LaunchDescription([
         laser_localization_node,
+        laser_republisher_pose,
     ])
