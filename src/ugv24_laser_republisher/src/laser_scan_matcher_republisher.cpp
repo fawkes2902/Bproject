@@ -7,7 +7,7 @@ public:
     LaserRepublisher() : Node("laser_pose_republisher") {
         
         laser_pose_sub_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
-            "/laser_pose_pose", 10,
+            "/laser_odom_pose", 10,
             std::bind(&LaserRepublisher::laserPoseCallback, this, std::placeholders::_1)
         );
 
