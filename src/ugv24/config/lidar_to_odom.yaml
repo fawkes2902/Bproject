@@ -11,15 +11,15 @@ laser_scan_matcher_node:
       # the keyframe is updated when the sensor moves 10 cm or 10 degrees. Setting either of 
       # these to zero will reduce to frame-to-frame scan matching. Keeping them at default 
       # levels should reduce drift while robot is stationary
-      kf_dist_linear: 0.1           # default 10 cm
-      kf_dist_angular: 0.1745       # default 10 deg
+      kf_dist_linear: 0.01           # default 10 cm
+      kf_dist_angular: 0.01745       # default 10 deg
       
-      max_angular_correction_deg: 45.0  # Maximum angular displacement between scans, default 45 deg
-      max_linear_correction: 0.5        # Maximum translation between scans, default 0.5 m
-      max_iterations: 10                # Maximum ICP cycle iterations, default 10 cycle
+      max_angular_correction_deg: 20.0  # Maximum angular displacement between scans, default 45 deg
+      max_linear_correction: 0.3        # Maximum translation between scans, default 0.5 m
+      max_iterations: 15                # Maximum ICP cycle iterations, default 10 cycle
       epsilon_xy: 0.000001              # A threshold for stopping, default 0.000001 m
-      epsilon_theta: 0.000001           # A threshold for stopping, default 0.000001 rad
-      max_correspondence_dist: 1.2      # Maximum distance for a correspondence to be valid, default 0.3 m
+      epsilon_theta: 0.000005           # A threshold for stopping, default 0.000001 rad
+      max_correspondence_dist: 0.6      # Maximum distance for a correspondence to be valid, default 0.3 m
       
       use_corr_tricks: 1                # If 1, use smart tricks for finding correspondences (see paper)
 
@@ -28,16 +28,16 @@ laser_scan_matcher_node:
       restart_dt: 1.0                         # Displacement for restarting, default 1 m
       restart_dtheta: 0.1                     # Displacement for restarting, default 0.1 rad
 
-      clustering_threshold: 0.25              # Max distance for staying in the same clustering, default 0.25
+      clustering_threshold: 0.15              # Max distance for staying in the same clustering, default 0.25
       orientation_neighbourhood: 20           # Number of neighbour rays used to estimate the orientation, default 20 rays
 
       use_point_to_line_distance: 1           # If 0, it's vanilla ICP
       do_alpha_test: 0                        # If 1, discard correspondences based on the angles
-      do_alpha_test_thresholdDeg: 20.0        # Discard correspondences based on the angles - threshold angle, default 20 deg
+      do_alpha_test_thresholdDeg: 15.0        # Discard correspondences based on the angles - threshold angle, default 20 deg
 
       # Percentage of correspondences to consider: if 0.9, 
       # always discard the top 10% of correspondences with more error
-      outliers_maxPerc: 0.9         
+      outliers_maxPerc: 0.85         
 
       # Parameters describing a simple adaptive algorithm for discarding.
       # 1) Order the errors.
@@ -47,8 +47,8 @@ laser_scan_matcher_node:
       #   with the value of the error at the chosen percentile.
       # 4) Discard correspondences over the threshold.
       # This is useful to be conservative; yet remove the biggest errors.
-      outliers_adaptive_order: 0.7        # default 0.7 = 70%
-      outliers_adaptive_mult: 2.0         # default 2.0
+      outliers_adaptive_order: 0.6        # default 0.7 = 70%
+      outliers_adaptive_mult: 1.5         # default 2.0
 
       # If you already have a guess of the solution, you can compute the polar
       # angle of the points of one scan in the new position. If the polar angle is not a
