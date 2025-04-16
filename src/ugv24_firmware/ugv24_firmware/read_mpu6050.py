@@ -41,25 +41,33 @@ class MPU6050_Driver(Node):
         self.frequency_ = 0.01
         self.timer_ = self.create_timer(self.frequency_, self.timerCallback)
 
+        # Offset values
+        self.acc_x_offset = -1999
+        self.acc_y_offset = -4847
+        self.acc_z_offset = 1769
+        self.gyro_x_offset = 68
+        self.gyro_y_offset = -10
+        self.gyro_z_offset = 135
+
     def timerCallback(self):
         try:
             if not self.is_connected_:
                 self.init_i2c()
             
             # Read Accelerometer raw value
-            acc_x = self.read_raw_data(ACCEL_XOUT_H)
-            acc_y = self.read_raw_data(ACCEL_YOUT_H)
-            acc_z = self.read_raw_data(ACCEL_ZOUT_H)
+            acc_x = self.read_raw_data(ACCEL_XOUT_H) - self.acc_x_offset
+            acc_y = self.read_raw_data(ACCEL_YOUT_H) - self.acc_y_offset
+            acc_z = self.read_raw_data(ACCEL_ZOUT_H) - self.acc_z_offset
             
             # Read Gyroscope raw value
-            gyro_x = self.read_raw_data(GYRO_XOUT_H)
-            gyro_y = self.read_raw_data(GYRO_YOUT_H)
-            gyro_z = self.read_raw_data(GYRO_ZOUT_H)
+            gyro_x = self.read_raw_data(GYRO_XOUT_H) - self.gyro_x_offset
+            gyro_y = self.read_raw_data(GYRO_YOUT_H) - self.gyro_y_offset
+            gyro_z = self.read_raw_data(GYRO_ZOUT_H) - self.gyro_z_offset
             
             # Full scale range +/- 250 degree/C as per sensitivity scale factor     
-            self.imu_msg_.linear_acceleration.x = -1 * acc_x / 1791.947
-            self.imu_msg_.linear_acceleration.y = -1 * acc_y / 1791.947
-            self.imu_msg_.linear_acceleration.z = -1 * acc_z / 1791.947
+            self.imu_msg_.linear_acceleration.x = -1 * acc_x / 1670.13
+            self.imu_msg_.linear_acceleration.y = -1 * acc_y / 1670.13
+            self.imu_msg_.linear_acceleration.z = -1 * acc_z / 1670.13
             self.imu_msg_.angular_velocity.x = gyro_x / 7509.55
             self.imu_msg_.angular_velocity.y = gyro_y / 7509.55
             self.imu_msg_.angular_velocity.z = gyro_z / 7509.55

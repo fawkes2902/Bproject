@@ -38,14 +38,14 @@ const int pwmResolution = 8;
 
 // PID variables
 // Động cơ 1
-double targetRPM1 = 150.0;
+double targetRPM1 = 160.0;
 double measuredRPM1 = 0.0;
 double motorOutput1 = 0.0;
 double Kp1 = 1.0, Ki1 = 1.6, Kd1 = 0.01; 
 PID motorPID1(&measuredRPM1, &motorOutput1, &targetRPM1, Kp1, Ki1, Kd1, DIRECT);
 
 // Động cơ 2
-double targetRPM2 = 150.0;
+double targetRPM2 = 160.0;
 double measuredRPM2 = 0.0;
 double motorOutput2 = 0.0;
 double Kp2 = 1.0, Ki2 = 1.6, Kd2 = 0.01;  //Kp2 = 1.2, Ki2 = 1.5, Kd2 = 0.01;
