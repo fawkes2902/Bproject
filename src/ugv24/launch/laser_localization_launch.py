@@ -24,5 +24,5 @@ def generate_launch_description():
 
     return LaunchDescription([
         laser_localization_node,
-        laser_republisher_pose,
+        # laser_republisher_pose,
     ])
