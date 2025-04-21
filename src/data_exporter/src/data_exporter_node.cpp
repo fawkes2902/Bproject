@@ -23,7 +23,7 @@ public:
     drift_pub_ = this->create_publisher<std_msgs::msg::Float64>("odom_drift/distance", 10);
     yaw_pub_ = this->create_publisher<std_msgs::msg::Float64>("odom_drift/yaw", 10);
 
-    timer_ = this->create_wall_timer(100ms, std::bind(&data_exporter::timer_callback, this));
+    timer_ = this->create_wall_timer(1000ms, std::bind(&data_exporter::timer_callback, this));
   }
 
 private:
