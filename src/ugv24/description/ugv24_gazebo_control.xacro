@@ -11,7 +11,6 @@
     <gazebo>
       <plugin name='gazebo_ackermann_drive' filename='libgazebo_ros_ackermann_drive.so'>
           <ros>
-              
               <!-- <remapping>cmd_vel:=cmd_vel</remapping> -->
               <!-- <remapping>odom:=odom/libgaz</remapping> -->
               <!-- <remapping>tf:=tf/libgaz</remapping> -->
