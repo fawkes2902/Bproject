@@ -104,6 +104,16 @@ def generate_launch_description():
 
     delayed_localization = TimerAction(period=7.0, actions=[localization_launch_file])
 
+    data_exporter_launch = IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(
+                        get_package_share_directory('data_exporter'),
+                        'launch',
+                        'data_exporter_launch.py'
+                    )
+                )
+    )
+
     return LaunchDescription([
         rsp,
         # joystick,
@@ -114,4 +124,5 @@ def generate_launch_description():
         delayed_lidar,
         delayed_laser_localization,
         delayed_localization,
+        data_exporter_launch,
     ])
