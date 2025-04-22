@@ -1,28 +1,99 @@
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/imu.hpp>
+#include "sensor_msgs/msg/joint_state.hpp"
+#include <deque>
 
+using std::placeholders::_1;
 using namespace std::chrono_literals;
 
 rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub;
 
+// ---- Low-Pass Filter parameters ----
+const double alpha_lpf = 0.98;         // LPF smoothing factor (0<alpha<1)
+double lpf_prev = 0.0;                // Previous output of LPF
+
+// ---- Sliding Average parameters ----
+const size_t window_size = 10;        // Number of samples in moving window
+std::deque<double> window;             // Container for recent LPF outputs
+double window_sum = 0.0;               // Sum of values in window
+
+// ---- Dynamic Bias Estimation parameters ----
+bool stationary_by_encoder = false;    // Flag from encoder callback
+const double vel_threshold = 0.001;     // Encoder velocity threshold (m/s)
+
+double bias = 0.0;                     // Current bias estimate
+double bias_sum = 0.0;                // Sum of gyro values during stationary
+size_t bias_count = 0;               // Number of samples for bias
+
+// ---- Encoder callback: update stationary flag ----
+void jointstateCallback(const sensor_msgs::msg::JointState::SharedPtr msg)
+{
+  double vel_right = msg->velocity[0];
+  double vel_left = msg->velocity[1];
+  stationary_by_encoder = ((std::abs(vel_right) < vel_threshold) && (std::abs(vel_left) < vel_threshold));
+}
+
+// ---- IMU callback: filter, bias-compensate, and republish ----
 void imuCallback(const sensor_msgs::msg::Imu &imu)
 {
-  sensor_msgs::msg::Imu new_imu;
-  new_imu = imu;
-  new_imu.header.frame_id = "imu_link";
-  new_imu.linear_acceleration.z = 0;
-  imu_pub->publish(new_imu);
+  // Extract raw yaw rate
+  double raw_z = imu.angular_velocity.z;
+
+  // 1) Low-Pass Filter to remove high-frequency noise
+  double lpf_z = alpha_lpf * lpf_prev + (1.0 - alpha_lpf) * raw_z;
+  lpf_prev = lpf_z;
+
+  // 2) Sliding Average to further smooth
+  window.push_back(lpf_z);
+  window_sum += lpf_z;
+  if (window.size() > window_size) {
+    window_sum -= window.front();
+    window.pop_front();
+  }
+  double smooth_z = window_sum / window.size();
+
+  // 3) Dynamic bias estimation when stationary
+  if (stationary_by_encoder) {
+    bias_sum += smooth_z;
+    bias_count++;
+    bias = bias_sum / (double)bias_count;
+  } else {
+    // Option: reset bias accumulation when in motion
+    bias_sum = 0.0;
+    bias_count = 0;
+  }
+
+  // 4) Compensate bias
+  double corrected_z = smooth_z - bias;
+
+  // 5) Prepare new IMU message
+  sensor_msgs::msg::Imu out_imu = imu;
+  out_imu.header.frame_id = "imu_link";
+  out_imu.angular_velocity.z = corrected_z;
+  out_imu.linear_acceleration.z = 0.0;  // Example: zero out accel Z if needed
+
+  imu_pub->publish(out_imu);
 }
 
 int main(int argc, char **argv)
 {
   rclcpp::init(argc, argv);
-
-  std::shared_ptr<rclcpp::Node> node = rclcpp::Node::make_shared("imu_republisher_node");
+  auto node = rclcpp::Node::make_shared("imu_republisher_node");
   rclcpp::sleep_for(1s);
+
+  // Publisher for filtered IMU
   imu_pub = node->create_publisher<sensor_msgs::msg::Imu>("/imu_ekf", 10);
-  auto imu_sub = node->create_subscription<sensor_msgs::msg::Imu>("/imu/out", 10, imuCallback);
-  
+
+  // Subscriptions
+  auto imu_sub = node->create_subscription<sensor_msgs::msg::Imu>(
+    "/imu/out", 10, std::bind(imuCallback, _1));
+  auto enc_sub = node->create_subscription<sensor_msgs::msg::JointState>(
+    "/joint_states", 10, std::bind(jointstateCallback, _1));
+
+  // RCLCPP_INFO(node->get_logger(), "imu_republisher_node started. Waiting for stationary periods to compute bias...");
+
   rclcpp::spin(node);
   rclcpp::shutdown();
+  return 0;
 }
+
