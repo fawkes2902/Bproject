@@ -31,8 +31,8 @@ void jointstateCallback(const sensor_msgs::msg::JointState::SharedPtr msg)
   double vel_right = msg->velocity[0];
   double vel_left = msg->velocity[1];
   stationary_by_encoder = ((std::abs(vel_right) < vel_threshold) && (std::abs(vel_left) < vel_threshold));
-  if (stationary_by_encoder == true) {
-    RCLCPP_DEBUG(rclcpp::get_logger("imu_republisher_node"), "stationary!");
+  if (stationary_by_encoder == false) {
+    RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"), "stationary!");
   }
 }
 
