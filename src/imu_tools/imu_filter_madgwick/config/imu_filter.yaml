@@ -1,0 +1,25 @@
+imu_filter:
+  ros__parameters:
+    stateless: false
+    use_mag: false
+    publish_tf: false
+    reverse_tf: false
+    fixed_frame: "odom"
+    constant_dt: 0.0
+    publish_debug_topics: false
+    world_frame: "enu"
+
+    # Gain of the filter. Higher values lead to faster convergence but more noise. 
+    # Lower values lead to slower convergence but smoother signal. Range: 0.0 to 1.0.
+    gain: 0.1
+
+    # Gyro drift gain (approx. rad/s). Range: -1.0 to 1.0
+    zeta: -0.0006
+
+    # Magnetometer bias (hard iron correction). Range: -10.0 to 10.0 
+    mag_bias_x: 0.0
+    mag_bias_y: 0.0
+    mag_bias_z: 0.0
+
+    # Standard deviation of the orientation estimate. Range: 0.0 to 1.0
+    orientation_stddev: 0.0
