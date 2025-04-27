@@ -31,9 +31,6 @@ void jointstateCallback(const sensor_msgs::msg::JointState::SharedPtr msg)
   double vel_right = msg->velocity[0];
   double vel_left = msg->velocity[1];
   stationary_by_encoder = ((std::abs(vel_right) < vel_threshold) && (std::abs(vel_left) < vel_threshold));
-  if (stationary_by_encoder == false) {
-    RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"), "stationary!");
-  }
 }
 
 // ---- IMU callback: filter, bias-compensate, and republish ----
@@ -85,11 +82,11 @@ int main(int argc, char **argv)
   rclcpp::sleep_for(1s);
 
   // Publisher for filtered IMU
-  imu_pub = node->create_publisher<sensor_msgs::msg::Imu>("/imu_ekf", 10);
+  imu_pub = node->create_publisher<sensor_msgs::msg::Imu>("/imu/noise_reduction", 10);
 
   // Subscriptions
   auto imu_sub = node->create_subscription<sensor_msgs::msg::Imu>(
-    "/imu/out", 10, std::bind(imuCallback, _1));
+    "/imu/raw_data", 10, std::bind(imuCallback, _1));
   auto enc_sub = node->create_subscription<sensor_msgs::msg::JointState>(
     "/joint_states", 10, std::bind(jointstateCallback, _1));
 

@@ -1,11 +1,15 @@
 import os
 
-from launch import LaunchDescription
 from ament_index_python.packages import get_package_share_directory
+
+from launch import LaunchDescription
+from launch.actions import IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+# from launch.substitutions import Command
+# from launch.actions import RegisterEventHandler
+# from launch.event_handlers import OnProcessStart
+
 from launch_ros.actions import Node
-# from launch.actions import DeclareLaunchArgument
-# from launch.substitutions import LaunchConfiguration
-# from launch.conditions import UnlessCondition, IfCondition
 
 def generate_launch_description():
 
@@ -41,9 +45,16 @@ def generate_launch_description():
         executable="imu_republisher",
     )
 
+    imu_madgwick_filter_node = IncludeLaunchDescription(
+                PythonLaunchDescriptionSource([os.path.join(
+                    get_package_share_directory('imu_tools'),'imu_filter_madgwick','launch','imu_filter.launch.py'
+                )]), 
+    )
+
     return LaunchDescription([
         static_transform_publisher,
         imu_driver,
         robot_localization,
-        imu_republisher_cpp,   
+        imu_republisher_cpp,
+        imu_madgwick_filter_node,   
     ])
