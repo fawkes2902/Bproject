@@ -47,7 +47,7 @@ def generate_launch_description():
 
     imu_madgwick_filter_node = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
-                    get_package_share_directory('imu_tools'),'imu_filter_madgwick','launch','imu_filter.launch.py'
+                    get_package_share_directory('imu_filter_madgwick'),'launch','imu_filter.launch.py'
                 )]), 
     )
 
