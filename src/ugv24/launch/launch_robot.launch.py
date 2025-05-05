@@ -12,6 +12,8 @@ from launch.event_handlers import OnProcessStart
 
 from launch_ros.actions import Node
 
+from launch.actions import ExecuteProcess
+
 
 
 def generate_launch_description():
@@ -114,6 +116,18 @@ def generate_launch_description():
                 )
     )
 
+    rosbag_record = ExecuteProcess(
+        cmd=[
+            'ros2', 'bag', 'record',
+            '/odom',
+            '/odom_noisy',
+            '/imu_raw_data',
+            '/imu_noise_reduction',
+            '--output', 'ugv24_bag'
+        ],
+        output='screen'
+    )
+
     return LaunchDescription([
         rsp,
         # joystick,
@@ -125,4 +139,5 @@ def generate_launch_description():
         delayed_laser_localization,
         delayed_localization,
         data_exporter_launch,
+        # rosbag_record,
     ])
