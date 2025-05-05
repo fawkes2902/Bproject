@@ -19,6 +19,7 @@ ament_target_dependencies(data_exporter_node
   tf2_geometry_msgs
   std_msgs
   geometry_msgs
+  nav_msgs
 )
 
 install(TARGETS
