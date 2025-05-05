@@ -10,6 +10,8 @@ find_package(ament_cmake REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 
 add_executable(data_exporter_node src/data_exporter_node.cpp)
 ament_target_dependencies(data_exporter_node
@@ -19,6 +21,7 @@ ament_target_dependencies(data_exporter_node
   tf2_geometry_msgs
   std_msgs
   geometry_msgs
+  sensor_msgs
   nav_msgs
 )
 
