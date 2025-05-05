@@ -70,7 +70,7 @@ class MPU6050_Driver(Node):
             self.imu_msg_.linear_acceleration.z = -1 * acc_z / 1670.13 - 0.449
             self.imu_msg_.angular_velocity.x = gyro_x / 7509.55
             self.imu_msg_.angular_velocity.y = gyro_y / 7509.55
-            self.imu_msg_.angular_velocity.z = gyro_z / 7509.55
+            self.imu_msg_.angular_velocity.z = -1 * gyro_z / 7509.55
 
             self.imu_msg_.header.stamp = self.get_clock().now().to_msg()
             self.imu_pub_.publish(self.imu_msg_)
