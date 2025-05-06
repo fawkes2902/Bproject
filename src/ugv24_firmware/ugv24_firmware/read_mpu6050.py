@@ -68,9 +68,9 @@ class MPU6050_Driver(Node):
             self.imu_msg_.linear_acceleration.x = -1 * acc_x / 1670.13 + 1.383
             self.imu_msg_.linear_acceleration.y = -1 * acc_y / 1670.13 + 2.904
             self.imu_msg_.linear_acceleration.z = -1 * acc_z / 1670.13 - 0.449
-            self.imu_msg_.angular_velocity.x = gyro_x / 7509.55
-            self.imu_msg_.angular_velocity.y = gyro_y / 7509.55
-            self.imu_msg_.angular_velocity.z = -1 * gyro_z / 7509.55
+            self.imu_msg_.angular_velocity.x = gyro_x  * 0.000133
+            self.imu_msg_.angular_velocity.y = gyro_y  * 0.000133
+            self.imu_msg_.angular_velocity.z = -1 * gyro_z  * 0.000133
 
             self.imu_msg_.header.stamp = self.get_clock().now().to_msg()
             self.imu_pub_.publish(self.imu_msg_)
@@ -83,7 +83,7 @@ class MPU6050_Driver(Node):
             self.bus_.write_byte_data(DEVICE_ADDRESS, SMPLRT_DIV, 7)
             self.bus_.write_byte_data(DEVICE_ADDRESS, PWR_MGMT_1, 1)
             self.bus_.write_byte_data(DEVICE_ADDRESS, CONFIG, 0)
-            self.bus_.write_byte_data(DEVICE_ADDRESS, GYRO_CONFIG, 24)
+            self.bus_.write_byte_data(DEVICE_ADDRESS, GYRO_CONFIG, 0)
             self.bus_.write_byte_data(DEVICE_ADDRESS, INT_ENABLE, 1)
             self.is_connected_ = True
         except OSError:
