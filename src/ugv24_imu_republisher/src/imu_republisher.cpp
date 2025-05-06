@@ -71,9 +71,8 @@ void imuCallback(const sensor_msgs::msg::Imu &imu) {
   double full_z = raw_z;
   full_z = applyLowPassFilter(full_z);
   full_z = applySlidingAverage(full_z);
-  // double full_bias = estimateBias(full_z);
-  // double full_corrected_z = full_z - full_bias;
-  double full_corrected_z = full_z;
+  double full_bias = estimateBias(full_z);
+  double full_corrected_z = full_z - full_bias;
 
   sensor_msgs::msg::Imu out_full = imu;
   out_full.header.frame_id = "imu_link";
