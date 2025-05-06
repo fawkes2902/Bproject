@@ -7,7 +7,7 @@ imu_filter:
     fixed_frame: "odom"
     constant_dt: 0.0
     publish_debug_topics: false
-    world_frame: "enu"
+    world_frame: "ENU"
 
     # Gain of the filter. Higher values lead to faster convergence but more noise. 
     # Lower values lead to slower convergence but smoother signal. Range: 0.0 to 1.0.
