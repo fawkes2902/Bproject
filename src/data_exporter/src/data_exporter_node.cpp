@@ -27,6 +27,7 @@ public:
     yaw_pub_ = this->create_publisher<std_msgs::msg::Float64>("odom_drift/yaw", 10);
     imu_yaw_pub_ = this->create_publisher<geometry_msgs::msg::Vector3Stamped>("yaw/imu_madgwick", 10);
     ekf_yaw_pub_ = this->create_publisher<geometry_msgs::msg::Vector3Stamped>("yaw/ekf", 10);
+    lidar_yaw_pub_ = this->create_publisher<geometry_msgs::msg::Vector3Stamped>("yaw/lidar", 10);
 
     imu_sub_ = this->create_subscription<sensor_msgs::msg::Imu>(
       "/imu/madgwick", 10,
@@ -35,6 +36,10 @@ public:
     odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
       "/odom", 10,
       std::bind(&data_exporter::odom_callback, this, std::placeholders::_1));
+
+    lidar_odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
+      "/laser_odom_pose", 10,
+      std::bind(&data_exporter::lidar_callback, this, std::placeholders::_1));
 
     timer_ = this->create_wall_timer(1000ms, std::bind(&data_exporter::timer_callback, this));
   }
@@ -113,6 +118,26 @@ private:
     ekf_yaw_pub_->publish(yaw_msg);
   }
 
+  void lidar_callback(const nav_msgs::msg::Odometry::SharedPtr msg)
+  {
+    tf2::Quaternion q(
+      msg->pose.pose.orientation.x,
+      msg->pose.pose.orientation.y,
+      msg->pose.pose.orientation.z,
+      msg->pose.pose.orientation.w);
+    double roll, pitch, yaw;
+    tf2::Matrix3x3(q).getRPY(roll, pitch, yaw);
+
+    geometry_msgs::msg::Vector3Stamped yaw_msg;
+    yaw_msg.header.stamp = msg->header.stamp;
+    yaw_msg.header.frame_id = msg->header.frame_id;
+    yaw_msg.vector.x = roll;
+    yaw_msg.vector.y = pitch;
+    yaw_msg.vector.z = yaw;  // radian
+
+    lidar_yaw_pub_->publish(yaw_msg);
+  }
+
   std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
   std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
   rclcpp::TimerBase::SharedPtr timer_;
@@ -121,9 +146,11 @@ private:
   rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr yaw_pub_;
   rclcpp::Publisher<geometry_msgs::msg::Vector3Stamped>::SharedPtr imu_yaw_pub_;
   rclcpp::Publisher<geometry_msgs::msg::Vector3Stamped>::SharedPtr ekf_yaw_pub_;
+  rclcpp::Publisher<geometry_msgs::msg::Vector3Stamped>::SharedPtr lidar_yaw_pub_;
 
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
+  rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr lidar_odom_sub_;
 };
 
 int main(int argc, char ** argv)
