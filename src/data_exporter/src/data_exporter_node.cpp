@@ -88,7 +88,7 @@ private:
     yaw_msg.header.frame_id = msg->header.frame_id;
     yaw_msg.vector.x = roll;
     yaw_msg.vector.y = pitch;
-    yaw_msg.vector.z = yaw;  // radian
+    yaw_msg.vector.z = -yaw;  // radian
 
     imu_yaw_pub_->publish(yaw_msg);
   }
