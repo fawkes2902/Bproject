@@ -55,6 +55,7 @@ laser_scan_matcher_node:
       # monotone function of the readings index, it means that the surface is not visible in
       # the next position. If it is not visible, then we don't use it for matching.
       do_visibility_test: 0               # default 0
+      do_compute_covariance: 1 
 
       outliers_remove_doubles: 1        # If 1, no two points in laser_sens can have the same correspondence (default 1)
       debug_verify_tricks: 0            # If 1, checks that find_correspondences_tricks gives the right answer (default 0)
