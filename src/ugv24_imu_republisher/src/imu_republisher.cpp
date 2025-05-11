@@ -1,51 +1,38 @@
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 #include "sensor_msgs/msg/joint_state.hpp"
-#include <deque>
+#include <vector>
+#include <chrono>
+#include <cmath>
 
 using std::placeholders::_1;
 using namespace std::chrono_literals;
 
-// -- Low-Pass Filter: Exponential Moving Average (EMA)
-// -- Sliding Average: Moving Average (MA)
-
 rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub;
-rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub_sliding_avg;
-rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub_lowpass;
 
-// Low-Pass Filter parameters
-const double alpha_lpf = 0.98;
-double lpf_prev = 0.0;
-
-// Sliding Average parameters
-const size_t window_size = 10;
-std::deque<double> window;
-double window_sum = 0.0;
-
-// Bias Estimation parameters
-bool stationary_by_encoder = false;
+// Threshold để xác định robot đang đứng yên dựa vào encoder
 const double vel_threshold = 0.001;
+bool stationary_by_encoder = false;
 
+// Các biến liên quan đến bias estimation
 double bias = 0.0;
 double bias_sum = 0.0;
 size_t bias_count = 0;
 
-double applyLowPassFilter(double input) {
-  double lpf_output = alpha_lpf * lpf_prev + (1.0 - alpha_lpf) * input;
-  lpf_prev = lpf_output;
-  return lpf_output;
-}
+// Các biến liên quan đến covariance estimation
+std::vector<double> gyro_z_buffer;
+std::vector<double> accel_x_buffer;
+std::vector<double> accel_y_buffer;
 
-double applySlidingAverage(double input) {
-  window.push_back(input);
-  window_sum += input;
-  if (window.size() > window_size) {
-    window_sum -= window.front();
-    window.pop_front();
-  }
-  return window_sum / window.size();
-}
+rclcpp::Time stationary_start_time;
+bool is_timing_stationary = false;
+const double stationary_duration_threshold = 1.0; // 1 giây
 
+// Ma trận covariance kết quả
+std::array<double, 9> gyro_covariance = {0};
+std::array<double, 9> accel_covariance = {0};
+
+// Ước lượng bias nếu robot đang đứng yên
 double estimateBias(double input) {
   if (stationary_by_encoder) {
     bias_sum += input;
@@ -58,6 +45,18 @@ double estimateBias(double input) {
   return bias;
 }
 
+// Tính phương sai (variance) của vector dữ liệu
+double computeVariance(const std::vector<double>& data) {
+  if (data.empty()) return 0.0;
+  double mean = 0.0;
+  for (double val : data) mean += val;
+  mean /= data.size();
+
+  double var = 0.0;
+  for (double val : data) var += (val - mean) * (val - mean);
+  return var / data.size();
+}
+
 void jointstateCallback(const sensor_msgs::msg::JointState::SharedPtr msg) {
   double vel_right = msg->velocity[0];
   double vel_left = msg->velocity[1];
@@ -65,49 +64,65 @@ void jointstateCallback(const sensor_msgs::msg::JointState::SharedPtr msg) {
 }
 
 void imuCallback(const sensor_msgs::msg::Imu &imu) {
-  double raw_z = imu.angular_velocity.z;
+  static rclcpp::Clock steady_clock;
+  auto now = steady_clock.now();
 
-  // === Full pipeline ===
-  double full_z = raw_z;
-  double full_bias = estimateBias(full_z);
-  double full_corrected_z = full_z - full_bias;
+  double raw_gyro_z = imu.angular_velocity.z;
+  double raw_accel_x = imu.linear_acceleration.x;
+  double raw_accel_y = imu.linear_acceleration.y;
 
-  sensor_msgs::msg::Imu out_full = imu;
-  out_full.header.frame_id = "imu_link";
-  out_full.angular_velocity.z = full_corrected_z;
-  imu_pub->publish(out_full);
+  double corrected_gyro_z = raw_gyro_z - estimateBias(raw_gyro_z);
 
-  // === No Low-Pass Filter ===
-  double no_lpf_z = raw_z;
-  no_lpf_z = applySlidingAverage(no_lpf_z);
-  double no_lpf_bias = estimateBias(no_lpf_z);
-  double no_lpf_corrected_z = no_lpf_z - no_lpf_bias;
+  // === Covariance Estimation ===
+  if (stationary_by_encoder) {
+    if (!is_timing_stationary) {
+      is_timing_stationary = true;
+      stationary_start_time = now;
+      gyro_z_buffer.clear();
+      accel_x_buffer.clear();
+      accel_y_buffer.clear();
+    }
 
-  sensor_msgs::msg::Imu out_sliding = imu;
-  out_sliding.header.frame_id = "imu_link";
-  out_sliding.angular_velocity.z = no_lpf_corrected_z;
-  imu_pub_sliding_avg->publish(out_sliding);
+    // Tích lũy dữ liệu trong thời gian stationary
+    gyro_z_buffer.push_back(corrected_gyro_z);
+    accel_x_buffer.push_back(raw_accel_x);
+    accel_y_buffer.push_back(raw_accel_y);
 
-  // === No Sliding Average ===
-  double no_savg_z = raw_z;
-  no_savg_z = applyLowPassFilter(no_savg_z);
-  double no_savg_bias = estimateBias(no_savg_z);
-  double no_savg_corrected_z = no_savg_z - no_savg_bias;
+    double stationary_elapsed = (now - stationary_start_time).seconds();
+    if (stationary_elapsed >= stationary_duration_threshold) {
+      // Tính covariance
+      gyro_covariance = {0};
+      accel_covariance = {0};
 
-  sensor_msgs::msg::Imu out_lowpass = imu;
-  out_lowpass.header.frame_id = "imu_link";
-  out_lowpass.angular_velocity.z = no_savg_corrected_z;
-  imu_pub_lowpass->publish(out_lowpass);
+      gyro_covariance[8] = computeVariance(gyro_z_buffer);  // z only
+      accel_covariance[0] = computeVariance(accel_x_buffer); // x
+      accel_covariance[4] = computeVariance(accel_y_buffer); // y
+      // Z giữ nguyên là 0
+
+      is_timing_stationary = false;
+    }
+  } else {
+    is_timing_stationary = false;
+  }
+
+  // === Export data to new topic with covariance ===
+  sensor_msgs::msg::Imu imu_out = imu;
+  imu_out.header.frame_id = "imu_link";
+
+  imu_out.angular_velocity.z = corrected_gyro_z;
+  imu_out.orientation_covariance[0] = -1.0;  // We dont have orientation
+
+  imu_out.angular_velocity_covariance = gyro_covariance;
+  imu_out.linear_acceleration_covariance = accel_covariance;
+
+  imu_pub->publish(imu_out);
 }
 
 int main(int argc, char **argv) {
   rclcpp::init(argc, argv);
   auto node = rclcpp::Node::make_shared("imu_republisher_node");
-  rclcpp::sleep_for(1s);
 
-  imu_pub = node->create_publisher<sensor_msgs::msg::Imu>("/imu/noise_reduction", 10);
-  imu_pub_sliding_avg = node->create_publisher<sensor_msgs::msg::Imu>("/imu/sliding_average", 10);
-  imu_pub_lowpass = node->create_publisher<sensor_msgs::msg::Imu>("/imu/lowpass_filter", 10);
+  imu_pub = node->create_publisher<sensor_msgs::msg::Imu>("/imu/StationaryCovariance", 10);
 
   auto imu_sub = node->create_subscription<sensor_msgs::msg::Imu>(
     "/imu/raw_data", 10, std::bind(imuCallback, _1));
