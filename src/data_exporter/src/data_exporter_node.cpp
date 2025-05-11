@@ -25,12 +25,12 @@ public:
 
     drift_pub_ = this->create_publisher<std_msgs::msg::Float64>("odom_drift/distance", 10);
     yaw_pub_ = this->create_publisher<std_msgs::msg::Float64>("odom_drift/yaw", 10);
-    imu_yaw_pub_ = this->create_publisher<geometry_msgs::msg::Vector3Stamped>("yaw/imu_madgwick", 10);
+    imu_yaw_pub_ = this->create_publisher<geometry_msgs::msg::Vector3Stamped>("yaw/imu_work_data", 10);
     ekf_yaw_pub_ = this->create_publisher<geometry_msgs::msg::Vector3Stamped>("yaw/ekf", 10);
     lidar_yaw_pub_ = this->create_publisher<geometry_msgs::msg::Vector3Stamped>("yaw/lidar", 10);
 
     imu_sub_ = this->create_subscription<sensor_msgs::msg::Imu>(
-      "/imu/madgwick", 10,
+      "/imu/work_data", 10,
       std::bind(&data_exporter::imu_callback, this, std::placeholders::_1));
 
     odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
