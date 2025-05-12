@@ -12,7 +12,7 @@ using namespace std::chrono_literals;
 // Publisher
 rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub;
 
-// Subscriptions (giữ handle để không bị hủy)
+// Subscriber
 rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub;
 rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_state_sub;
 
@@ -79,17 +79,9 @@ void jointstateCallback(const sensor_msgs::msg::JointState::SharedPtr msg) {
   double vel_r = msg->velocity[0];
   double vel_l = msg->velocity[1];
   stationary_by_encoder = (std::abs(vel_r) < vel_threshold && std::abs(vel_l) < vel_threshold);
-
-  RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"), 
-              "JointState received: vel_r=%.5f, vel_l=%.5f, stationary=%s",
-              vel_r, vel_l, stationary_by_encoder ? "true" : "false");
 }
 
 void imuCallback(const sensor_msgs::msg::Imu::SharedPtr imu) {
-  RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"),
-              "IMU data received: angular_velocity.z=%.5f, linear_accel.x=%.5f, y=%.5f",
-              imu->angular_velocity.z, imu->linear_acceleration.x, imu->linear_acceleration.y);
-
   static rclcpp::Clock steady_clock;
   auto now = steady_clock.now();
 
@@ -131,10 +123,6 @@ void imuCallback(const sensor_msgs::msg::Imu::SharedPtr imu) {
       accel_covariance[3] = cov_xy;  // row 1, col 0
 
       is_timing_stationary = false;
-
-      RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"),
-                  "Covariance calculated: gyro_var=%.6f, accel_var_x=%.6f, accel_var_y=%.6f, cov_xy=%.6f",
-                  gyro_covariance[8], accel_covariance[0], accel_covariance[4], cov_xy);
     }
   } else {
     is_timing_stationary = false;
@@ -149,7 +137,6 @@ void imuCallback(const sensor_msgs::msg::Imu::SharedPtr imu) {
   out.linear_acceleration_covariance = accel_covariance;
 
   imu_pub->publish(out);
-  RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"), "Published processed IMU data");
 }
 
 int main(int argc, char **argv) {
@@ -159,7 +146,7 @@ int main(int argc, char **argv) {
   // Publisher
   imu_pub = node->create_publisher<sensor_msgs::msg::Imu>("/imu/work_data", 10);
 
-  // Subscriptions (lưu handle vào biến toàn cục)
+  // Subscriber
   imu_sub = node->create_subscription<sensor_msgs::msg::Imu>(
     "/imu/raw_data", 10, std::bind(imuCallback, _1));
   joint_state_sub = node->create_subscription<sensor_msgs::msg::JointState>(
