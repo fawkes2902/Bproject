@@ -29,17 +29,6 @@ def generate_launch_description():
         executable="read_mpu6050.py",
     )
 
-    robot_localization_params_file = os.path.join(get_package_share_directory(package_name),'config','ekf.yaml')
-
-    robot_localization = Node(
-        package="robot_localization",
-        executable="ekf_node",
-        name="ekf_filter_node",
-        output="screen",
-        parameters=[robot_localization_params_file],
-        remappings=[('/odometry/filtered', '/odom')],    # remap vi cac thanh phan khac su dung /odom
-    )
-
     imu_republisher_cpp = Node(
         package="ugv24_imu_republisher",
         executable="imu_republisher",
@@ -51,10 +40,22 @@ def generate_launch_description():
                 )]), 
     )
 
+
+    robot_localization_params_file = os.path.join(get_package_share_directory(package_name),'config','ekf.yaml')
+
+    robot_localization = Node(
+        package="robot_localization",
+        executable="ekf_node",
+        name="ekf_filter_node",
+        output="screen",
+        parameters=[robot_localization_params_file],
+        remappings=[('/odometry/filtered', '/odom')],    # remap vi cac thanh phan khac su dung /odom
+    )
+
     return LaunchDescription([
         static_transform_publisher,
         imu_driver,
-        robot_localization,
         imu_republisher_cpp,
+        robot_localization,
         # imu_madgwick_filter_node,   
     ])
