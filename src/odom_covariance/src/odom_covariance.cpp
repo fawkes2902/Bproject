@@ -63,7 +63,7 @@ private:
           stable_start_time_ = now;
           samples_.clear();
           variance_computed_ = false;
-          RCLCPP_INFO(this->get_logger(), "Stable motion detected: starting data collection");
+          // RCLCPP_INFO(this->get_logger(), "Stable motion detected: starting data collection");
         }
         if (collecting_ && !variance_computed_) {
           samples_.push_back(measured);
@@ -71,7 +71,7 @@ private:
           if (dt >= stable_duration_ && samples_.size() > 1) {
             computed_variance_ = computeVariance(samples_);
             variance_computed_ = true;
-            RCLCPP_INFO(this->get_logger(), "Computed variance: %.6f", computed_variance_);
+            // RCLCPP_INFO(this->get_logger(), "Computed variance: %.6f", computed_variance_);
           }
         }
       } else {
@@ -79,7 +79,7 @@ private:
         if (collecting_) {
           collecting_ = false;
           samples_.clear();
-          RCLCPP_INFO(this->get_logger(), "Measurement out of stable range: reset collection");
+          // RCLCPP_INFO(this->get_logger(), "Measurement out of stable range: reset collection");
         }
       }
     } else {

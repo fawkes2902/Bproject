@@ -9,7 +9,12 @@
 using std::placeholders::_1;
 using namespace std::chrono_literals;
 
+// Publisher
 rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub;
+
+// Subscriptions (giữ handle để không bị hủy)
+rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub;
+rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_state_sub;
 
 // Threshold to identify stationary based on encoder
 const double vel_threshold = 0.001;
@@ -32,7 +37,6 @@ const double stationary_duration_threshold = 1.0; // 1 sec
 // Covariance matrix (row-major 3×3)
 std::array<double, 9> gyro_covariance = {0};
 std::array<double, 9> accel_covariance = {0};
-
 
 double estimateBias(double input) {
   if (stationary_by_encoder) {
@@ -106,7 +110,7 @@ void imuCallback(const sensor_msgs::msg::Imu::SharedPtr imu) {
       accel_y_buffer.clear();
     }
 
-    // Store DATA
+    // Store data
     gyro_z_buffer.push_back(corrected_gyro_z);
     accel_x_buffer.push_back(raw_accel_x);
     accel_y_buffer.push_back(raw_accel_y);
@@ -117,12 +121,9 @@ void imuCallback(const sensor_msgs::msg::Imu::SharedPtr imu) {
       gyro_covariance = {0};
       accel_covariance = {0};
 
-      // Gyro: Only Z
-      gyro_covariance[8] = computeVariance(gyro_z_buffer);
-
-      // Accel X, Y: variances
-      accel_covariance[0] = computeVariance(accel_x_buffer); // var_x
-      accel_covariance[4] = computeVariance(accel_y_buffer); // var_y
+      gyro_covariance[8] = computeVariance(gyro_z_buffer);          // var gyro_z
+      accel_covariance[0] = computeVariance(accel_x_buffer);       // var accel_x
+      accel_covariance[4] = computeVariance(accel_y_buffer);       // var accel_y
 
       // Accel X-Y covariance
       double cov_xy = computeCovariance(accel_x_buffer, accel_y_buffer);
@@ -139,13 +140,11 @@ void imuCallback(const sensor_msgs::msg::Imu::SharedPtr imu) {
     is_timing_stationary = false;
   }
 
-  // === Export IMU data with covariance and bias correction ===
+  // === Publish processed IMU ===
   sensor_msgs::msg::Imu out = *imu;
   out.header.frame_id = "imu_link";
-
   out.angular_velocity.z = corrected_gyro_z;
-  out.orientation_covariance[0] = -1.0;  // No orientation
-
+  out.orientation_covariance[0] = -1.0;  // no orientation
   out.angular_velocity_covariance = gyro_covariance;
   out.linear_acceleration_covariance = accel_covariance;
 
@@ -157,11 +156,13 @@ int main(int argc, char **argv) {
   rclcpp::init(argc, argv);
   auto node = rclcpp::Node::make_shared("imu_republisher_node");
 
+  // Publisher
   imu_pub = node->create_publisher<sensor_msgs::msg::Imu>("/imu/work_data", 10);
 
-  node->create_subscription<sensor_msgs::msg::Imu>(
+  // Subscriptions (lưu handle vào biến toàn cục)
+  imu_sub = node->create_subscription<sensor_msgs::msg::Imu>(
     "/imu/raw_data", 10, std::bind(imuCallback, _1));
-  node->create_subscription<sensor_msgs::msg::JointState>(
+  joint_state_sub = node->create_subscription<sensor_msgs::msg::JointState>(
     "/joint_states", 10, std::bind(jointstateCallback, _1));
 
   RCLCPP_INFO(node->get_logger(), "imu_republisher_node started and waiting for messages...");
