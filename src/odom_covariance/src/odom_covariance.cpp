@@ -9,7 +9,7 @@ class OdomCovarianceNode : public rclcpp::Node
 public:
   OdomCovarianceNode()
   : Node("odom_covariance_node"),
-    linear_threshold_(0.01), angular_threshold_(0.01), stable_duration_(2.0)
+    linear_threshold_(0.01), angular_threshold_(0.01), stable_duration_(1.5)
   {
     cmd_vel_sub_ = this->create_subscription<geometry_msgs::msg::Twist>(
       "/cmd_vel", 10,
@@ -92,11 +92,13 @@ private:
     }
 
     // Publish with covariance if available
+    auto out_msg = *msg;
     if (variance_computed_) {
-      auto out_msg = *msg;
       out_msg.twist.covariance[0] = computed_variance_;
-      odom_pub_->publish(out_msg);
+    } else {
+      out_msg.twist.covariance[0] = 6e-6; //Reference value for variance x velocity
     }
+    odom_pub_->publish(out_msg);
   }
 
   double computeVariance(const std::vector<double> &data)

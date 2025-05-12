@@ -79,13 +79,13 @@ void jointstateCallback(const sensor_msgs::msg::JointState::SharedPtr msg) {
   stationary_by_encoder = (std::abs(vel_r) < vel_threshold && std::abs(vel_l) < vel_threshold);
 }
 
-void imuCallback(const sensor_msgs::msg::Imu &imu) {
+void imuCallback(const sensor_msgs::msg::Imu::SharedPtr imu_msg) {
   static rclcpp::Clock steady_clock;
   auto now = steady_clock.now();
 
-  double raw_gyro_z  = imu.angular_velocity.z;
-  double raw_accel_x = imu.linear_acceleration.x;
-  double raw_accel_y = imu.linear_acceleration.y;
+  double raw_gyro_z  = imu_msg->angular_velocity.z;
+  double raw_accel_x = imu_msg->linear_acceleration.x;
+  double raw_accel_y = imu_msg->linear_acceleration.y;
 
   // Bias Correction for GYRO
   double corrected_gyro_z = raw_gyro_z - estimateBias(raw_gyro_z);
@@ -107,22 +107,18 @@ void imuCallback(const sensor_msgs::msg::Imu &imu) {
 
     double elapsed = (now - stationary_start_time).seconds();
     if (elapsed >= stationary_duration_threshold) {
-      // Re calculate covariance
+      // Recalculate covariance
       gyro_covariance = {0};
       accel_covariance = {0};
 
-      // Gyro: Only Z
-      
       gyro_covariance[8] = computeVariance(gyro_z_buffer);
-
-      // Accel X, Y: variances
       accel_covariance[0] = computeVariance(accel_x_buffer); // var_x
       accel_covariance[4] = computeVariance(accel_y_buffer); // var_y
 
-      // Accel X-Y covariance
+      // X-Y covariance
       double cov_xy = computeCovariance(accel_x_buffer, accel_y_buffer);
-      accel_covariance[1] = cov_xy;  // hàng 0, cột 1
-      accel_covariance[3] = cov_xy;  // hàng 1, cột 0
+      accel_covariance[1] = cov_xy;
+      accel_covariance[3] = cov_xy;
 
       is_timing_stationary = false;
     }
@@ -130,18 +126,19 @@ void imuCallback(const sensor_msgs::msg::Imu &imu) {
     is_timing_stationary = false;
   }
 
-  // === Export IMU data with covariance and bias correction ===
-  sensor_msgs::msg::Imu out = imu;
+  // === Publish modified IMU ===
+  sensor_msgs::msg::Imu out = *imu_msg;
   out.header.frame_id = "imu_link";
 
   out.angular_velocity.z = corrected_gyro_z;
-  out.orientation_covariance[0] = -1.0;  // No orientation
+  out.orientation_covariance[0] = -1.0;
 
   out.angular_velocity_covariance = gyro_covariance;
   out.linear_acceleration_covariance = accel_covariance;
 
   imu_pub->publish(out);
 }
+
 
 int main(int argc, char **argv) {
   rclcpp::init(argc, argv);
