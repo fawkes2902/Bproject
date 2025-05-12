@@ -96,7 +96,7 @@ def generate_launch_description():
                 )]), 
     )
 
-    delayed_odom_covariance = TimerAction(period=5.5, actions=[odom_covariance_launch])
+    delayed_odom_covariance = TimerAction(period=6.0, actions=[odom_covariance_launch])
 
     laser_localization_file = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
@@ -104,7 +104,7 @@ def generate_launch_description():
                 )]), 
     )
 
-    delayed_laser_localization = TimerAction(period=6.0, actions=[laser_localization_file])
+    delayed_laser_localization = TimerAction(period=7.0, actions=[laser_localization_file])
 
     localization_launch_file = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
@@ -112,7 +112,7 @@ def generate_launch_description():
                 )]), 
     ) 
 
-    delayed_localization = TimerAction(period=7.0, actions=[localization_launch_file])
+    delayed_localization = TimerAction(period=8.0, actions=[localization_launch_file])
 
     data_exporter_launch = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
