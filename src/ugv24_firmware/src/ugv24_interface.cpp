@@ -199,12 +199,12 @@ hardware_interface::return_type UGV24Interface::read(const rclcpp::Time & time, 
         }
 
         // -------------------- DEBUG
-        rclcpp::Time now_state = rclcpp::Clock().now();
-        if (now_state - last_log_state_time_ >= rclcpp::Duration::from_seconds(1.0)) 
-        {
-            RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "State string to ROS2: " << ss.str());
-            last_log_state_time_ = now_state;
-        }
+        // rclcpp::Time now_state = rclcpp::Clock().now();
+        // if (now_state - last_log_state_time_ >= rclcpp::Duration::from_seconds(1.0)) 
+        // {
+        //     RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "State string to ROS2: " << ss.str());
+        //     last_log_state_time_ = now_state;
+        // }
         // -------------------- DEBUG END
 
         last_run_ = rclcpp::Clock().now();
@@ -246,19 +246,19 @@ hardware_interface::return_type UGV24Interface::write(const rclcpp::Time & time,
                 ",s" << "+0" << servo_write_ << ",";
 
     // -------------------- DEBUG
-    rclcpp::Time now_cmd = rclcpp::Clock().now();
-    if (now_cmd - last_log_cmd_time_ >= rclcpp::Duration::from_seconds(1.0)) 
-    {
-        RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Command string to Arduino: " << message_stream.str());
-        if (velocity_commands_.at(0) == velocity_commands_.at(1))
-        {
-            RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re left wheel vel and Re right wheel vel are the same!");
-        } else {
-            RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re RIGHT wheel vel: " << std::to_string(velocity_commands_.at(0)) <<
-                "; Re LEFT wheel vel: " << std::to_string(velocity_commands_.at(1)));
-        }
-        last_log_cmd_time_ = now_cmd;
-    }
+    // rclcpp::Time now_cmd = rclcpp::Clock().now();
+    // if (now_cmd - last_log_cmd_time_ >= rclcpp::Duration::from_seconds(1.0)) 
+    // {
+    //     RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Command string to Arduino: " << message_stream.str());
+    //     if (velocity_commands_.at(0) == velocity_commands_.at(1))
+    //     {
+    //         RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re left wheel vel and Re right wheel vel are the same!");
+    //     } else {
+    //         RCLCPP_INFO_STREAM(rclcpp::get_logger("UGV24Interface"), "Re RIGHT wheel vel: " << std::to_string(velocity_commands_.at(0)) <<
+    //             "; Re LEFT wheel vel: " << std::to_string(velocity_commands_.at(1)));
+    //     }
+    //     last_log_cmd_time_ = now_cmd;
+    // }
     // -------------------- DEBUG END
 
     try

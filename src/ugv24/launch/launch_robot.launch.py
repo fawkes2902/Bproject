@@ -50,7 +50,7 @@ def generate_launch_description():
         executable="ros2_control_node",
         parameters=[{'robot_description': robot_description},
                     controller_params_file],
-        remappings=[('/ackermann_cont/tf_odometry', '/tf'), ('/ackermann_cont/odometry', '/odom_noisy'),    # Remap thanh /odom neu khong dung robot_localization
+        remappings=[('/ackermann_cont/tf_odometry', '/tf'), ('/ackermann_cont/odometry', '/odom_controller'),    # Remap thanh /odom neu khong dung robot_localization
                     ('/ackermann_cont/reference_unstamped', '/cmd_vel')]    # remap vi topic mac dinh xuat ra cua controller co ten khac
     )
 
@@ -89,6 +89,14 @@ def generate_launch_description():
     )
 
     delayed_lidar = TimerAction(period=5.0, actions=[lidar_launch_file])
+
+    odom_covariance_launch = IncludeLaunchDescription(
+                PythonLaunchDescriptionSource([os.path.join(
+                    get_package_share_directory('odom_covariance'),'launch','odom_covariance_launch.py'
+                )]), 
+    )
+
+    delayed_odom_covariance = TimerAction(period=5.5, actions=[odom_covariance_launch])
 
     laser_localization_file = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
@@ -137,6 +145,7 @@ def generate_launch_description():
         delayed_joint_broad_spawner,
         delayed_lidar,
         delayed_laser_localization,
+        delayed_odom_covariance,
         delayed_localization,
         data_exporter_launch,
         # rosbag_record,

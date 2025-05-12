@@ -112,6 +112,7 @@ void imuCallback(const sensor_msgs::msg::Imu &imu) {
       accel_covariance = {0};
 
       // Gyro: Only Z
+      
       gyro_covariance[8] = computeVariance(gyro_z_buffer);
 
       // Accel X, Y: variances
