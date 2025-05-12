@@ -1,6 +1,6 @@
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/imu.hpp>
-#include "sensor_msgs/msg/joint_state.hpp"
+#include <sensor_msgs/msg/joint_state.hpp>
 #include <vector>
 #include <chrono>
 #include <numeric>
@@ -77,15 +77,23 @@ void jointstateCallback(const sensor_msgs::msg::JointState::SharedPtr msg) {
   double vel_r = msg->velocity[0];
   double vel_l = msg->velocity[1];
   stationary_by_encoder = (std::abs(vel_r) < vel_threshold && std::abs(vel_l) < vel_threshold);
+
+  RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"), 
+              "JointState received: vel_r=%.5f, vel_l=%.5f, stationary=%s",
+              vel_r, vel_l, stationary_by_encoder ? "true" : "false");
 }
 
-void imuCallback(const sensor_msgs::msg::Imu::SharedPtr imu_msg) {
+void imuCallback(const sensor_msgs::msg::Imu &imu) {
+  RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"),
+              "IMU data received: angular_velocity.z=%.5f, linear_accel.x=%.5f, y=%.5f",
+              imu.angular_velocity.z, imu.linear_acceleration.x, imu.linear_acceleration.y);
+
   static rclcpp::Clock steady_clock;
   auto now = steady_clock.now();
 
-  double raw_gyro_z  = imu_msg->angular_velocity.z;
-  double raw_accel_x = imu_msg->linear_acceleration.x;
-  double raw_accel_y = imu_msg->linear_acceleration.y;
+  double raw_gyro_z  = imu.angular_velocity.z;
+  double raw_accel_x = imu.linear_acceleration.x;
+  double raw_accel_y = imu.linear_acceleration.y;
 
   // Bias Correction for GYRO
   double corrected_gyro_z = raw_gyro_z - estimateBias(raw_gyro_z);
@@ -111,46 +119,54 @@ void imuCallback(const sensor_msgs::msg::Imu::SharedPtr imu_msg) {
       gyro_covariance = {0};
       accel_covariance = {0};
 
+      // Gyro: Only Z
       gyro_covariance[8] = computeVariance(gyro_z_buffer);
+
+      // Accel X, Y: variances
       accel_covariance[0] = computeVariance(accel_x_buffer); // var_x
       accel_covariance[4] = computeVariance(accel_y_buffer); // var_y
 
-      // X-Y covariance
+      // Accel X-Y covariance
       double cov_xy = computeCovariance(accel_x_buffer, accel_y_buffer);
-      accel_covariance[1] = cov_xy;
-      accel_covariance[3] = cov_xy;
+      accel_covariance[1] = cov_xy;  // row 0, col 1
+      accel_covariance[3] = cov_xy;  // row 1, col 0
 
       is_timing_stationary = false;
+
+      RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"),
+                  "Covariance calculated: gyro_var=%.6f, accel_var_x=%.6f, accel_var_y=%.6f, cov_xy=%.6f",
+                  gyro_covariance[8], accel_covariance[0], accel_covariance[4], cov_xy);
     }
   } else {
     is_timing_stationary = false;
   }
 
-  // === Publish modified IMU ===
-  sensor_msgs::msg::Imu out = *imu_msg;
+  // === Export IMU data with covariance and bias correction ===
+  sensor_msgs::msg::Imu out = imu;
   out.header.frame_id = "imu_link";
 
   out.angular_velocity.z = corrected_gyro_z;
-  out.orientation_covariance[0] = -1.0;
+  out.orientation_covariance[0] = -1.0;  // No orientation
 
   out.angular_velocity_covariance = gyro_covariance;
   out.linear_acceleration_covariance = accel_covariance;
 
   imu_pub->publish(out);
+  RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"), "Published processed IMU data");
 }
-
 
 int main(int argc, char **argv) {
   rclcpp::init(argc, argv);
   auto node = rclcpp::Node::make_shared("imu_republisher_node");
 
-  imu_pub = node->create_publisher<sensor_msgs::msg::Imu>(
-    "/imu/work_data", 10);
+  imu_pub = node->create_publisher<sensor_msgs::msg::Imu>("/imu/work_data", 10);
 
   node->create_subscription<sensor_msgs::msg::Imu>(
     "/imu/raw_data", 10, std::bind(imuCallback, _1));
   node->create_subscription<sensor_msgs::msg::JointState>(
     "/joint_states", 10, std::bind(jointstateCallback, _1));
+
+  RCLCPP_INFO(node->get_logger(), "imu_republisher_node started and waiting for messages...");
 
   rclcpp::spin(node);
   rclcpp::shutdown();
