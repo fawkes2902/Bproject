@@ -4,7 +4,7 @@ from launch_ros.actions import Node
 def generate_launch_description():
     return LaunchDescription([
         Node(
-            package='odom_covatiance',
+            package='odom_covariance',
             executable='odom_covariance_node',
             name='odom_covariance_node',
             output='screen',
