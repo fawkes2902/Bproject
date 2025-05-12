@@ -11,7 +11,7 @@ using namespace std::chrono_literals;
 
 rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub;
 
-// Threshold to indentify stationary based on encoder
+// Threshold to identify stationary based on encoder
 const double vel_threshold = 0.001;
 bool stationary_by_encoder = false;
 
@@ -20,7 +20,7 @@ double bias = 0.0;
 double bias_sum = 0.0;
 size_t bias_count = 0;
 
-// Buffers data to calculate covariance
+// Buffers for covariance calculation
 std::vector<double> gyro_z_buffer;
 std::vector<double> accel_x_buffer;
 std::vector<double> accel_y_buffer;
@@ -46,7 +46,6 @@ double estimateBias(double input) {
   return bias;
 }
 
-
 double computeVariance(const std::vector<double>& data) {
   if (data.empty()) return 0.0;
   double mean = std::accumulate(data.begin(), data.end(), 0.0) / data.size();
@@ -56,7 +55,6 @@ double computeVariance(const std::vector<double>& data) {
   }
   return var / data.size();
 }
-
 
 double computeCovariance(const std::vector<double>& a, const std::vector<double>& b) {
   size_t n = a.size();
@@ -83,17 +81,17 @@ void jointstateCallback(const sensor_msgs::msg::JointState::SharedPtr msg) {
               vel_r, vel_l, stationary_by_encoder ? "true" : "false");
 }
 
-void imuCallback(const sensor_msgs::msg::Imu &imu) {
+void imuCallback(const sensor_msgs::msg::Imu::SharedPtr imu) {
   RCLCPP_INFO(rclcpp::get_logger("imu_republisher_node"),
               "IMU data received: angular_velocity.z=%.5f, linear_accel.x=%.5f, y=%.5f",
-              imu.angular_velocity.z, imu.linear_acceleration.x, imu.linear_acceleration.y);
+              imu->angular_velocity.z, imu->linear_acceleration.x, imu->linear_acceleration.y);
 
   static rclcpp::Clock steady_clock;
   auto now = steady_clock.now();
 
-  double raw_gyro_z  = imu.angular_velocity.z;
-  double raw_accel_x = imu.linear_acceleration.x;
-  double raw_accel_y = imu.linear_acceleration.y;
+  double raw_gyro_z  = imu->angular_velocity.z;
+  double raw_accel_x = imu->linear_acceleration.x;
+  double raw_accel_y = imu->linear_acceleration.y;
 
   // Bias Correction for GYRO
   double corrected_gyro_z = raw_gyro_z - estimateBias(raw_gyro_z);
@@ -142,7 +140,7 @@ void imuCallback(const sensor_msgs::msg::Imu &imu) {
   }
 
   // === Export IMU data with covariance and bias correction ===
-  sensor_msgs::msg::Imu out = imu;
+  sensor_msgs::msg::Imu out = *imu;
   out.header.frame_id = "imu_link";
 
   out.angular_velocity.z = corrected_gyro_z;
