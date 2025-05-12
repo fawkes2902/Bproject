@@ -148,7 +148,7 @@ int main(int argc, char **argv) {
   auto node = rclcpp::Node::make_shared("imu_republisher_node");
 
   imu_pub = node->create_publisher<sensor_msgs::msg::Imu>(
-    "/imu/StationaryCovariance", 10);
+    "/imu/work_data", 10);
 
   node->create_subscription<sensor_msgs::msg::Imu>(
     "/imu/raw_data", 10, std::bind(imuCallback, _1));
