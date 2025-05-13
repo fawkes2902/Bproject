@@ -129,7 +129,7 @@ controller_server:
     goal_checker:
       plugin: "nav2_controller::SimpleGoalChecker"
       xy_goal_tolerance: 0.05   
-      yaw_goal_tolerance: 1.0    
+      yaw_goal_tolerance: 0.2    
       stateful: True
     FollowPath:
       plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
@@ -141,7 +141,7 @@ controller_server:
       rotate_to_heading_angular_vel: 0.25            
       transform_tolerance: 0.2                      # 0.1
       use_velocity_scaled_lookahead_dist: true       # Dieu chinh LAD theo van toc hay khong (true)
-      min_approach_linear_velocity: 0.07              # vmin khi gan den muc tieu
+      min_approach_linear_velocity: 0.1              # vmin khi gan den muc tieu
       approach_velocity_scaling_dist: 0.6             # khoang cach con lai de bat dau giam toc
       use_collision_detection: true                   # Su dung phat hien vat can hay khong
       max_allowed_time_to_collision_up_to_carrot: 1.0     # ------------- DIEU CHINH
@@ -150,7 +150,7 @@ controller_server:
       curvature_lookahead_dist: 0.8                   # LAD de xac dinh do cong
       use_cost_regulated_linear_velocity_scaling: true     # Dieu chinh van toc khi gan chuong ngai vat (true)
       regulated_linear_scaling_min_radius: 0.5              # Ban kinh quay vong nho nhat de ap dung dieu chinh
-      regulated_linear_scaling_min_speed: 0.075              # Van toc nho nhat de ap dung dieu chinh
+      regulated_linear_scaling_min_speed: 0.15              # Van toc nho nhat de ap dung dieu chinh
       use_rotate_to_heading: false
       allow_reversing: true
       rotate_to_heading_min_angle: 0.785
@@ -347,7 +347,7 @@ velocity_smoother:
     smoothing_frequency: 20.0
     scale_velocities: False
     feedback: "OPEN_LOOP"
-    max_velocity: [0.2, 0.0, 0.2]      
+    max_velocity: [0.5, 0.0, 0.5]      
     min_velocity: [-0.2, 0.0, -0.2]    
     max_accel: [2.5, 0.0, 3.2]
     max_decel: [-2.5, 0.0, -3.2]
