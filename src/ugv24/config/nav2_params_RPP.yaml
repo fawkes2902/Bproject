@@ -129,7 +129,7 @@ controller_server:
     goal_checker:
       plugin: "nav2_controller::SimpleGoalChecker"
       xy_goal_tolerance: 0.05   
-      yaw_goal_tolerance: 0.2    
+      yaw_goal_tolerance: 0.5    
       stateful: True
     FollowPath:
       plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
@@ -174,7 +174,7 @@ local_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0      
-        inflation_radius: 0.8
+        inflation_radius: 0.3
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -192,9 +192,9 @@ local_costmap:
           marking: True
           data_type: "LaserScan"
           raytrace_max_range: 5.0       # Khoang cach toi da loai bo vat can cu
-          raytrace_min_range: 0.6       # edited
+          raytrace_min_range: 0.15       # edited
           obstacle_max_range: 12.0     # Khoang cach toi da nhan dien vat can
-          obstacle_min_range: 0.5       # edited    
+          obstacle_min_range: 0.15       # edited    
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
