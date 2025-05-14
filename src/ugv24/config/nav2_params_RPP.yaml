@@ -133,7 +133,7 @@ controller_server:
       stateful: True
     FollowPath:
       plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
-      desired_linear_vel: 0.4       # van toc mong muon
+      desired_linear_vel: 0.3       # van toc mong muon
       lookahead_dist: 0.8            # LAD
       min_lookahead_dist: 0.4        # LAD min
       max_lookahead_dist: 1.2       # LAD max
