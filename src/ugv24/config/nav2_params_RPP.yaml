@@ -173,8 +173,8 @@ local_costmap:
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0      
-        inflation_radius: 0.1
+        cost_scaling_factor: 2.0      
+        inflation_radius: 0.15
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -192,9 +192,9 @@ local_costmap:
           marking: True
           data_type: "LaserScan"
           raytrace_max_range: 5.0       # Khoang cach toi da loai bo vat can cu
-          raytrace_min_range: 0.15       # edited
+          raytrace_min_range: 0.7       # edited
           obstacle_max_range: 12.0     # Khoang cach toi da nhan dien vat can
-          obstacle_min_range: 0.15       # edited    
+          obstacle_min_range: 0.1       # edited    
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
@@ -223,16 +223,16 @@ global_costmap:
           marking: True
           data_type: "LaserScan"
           raytrace_max_range: 5.0       # Khoang cach toi da loai bo vat can cu
-          raytrace_min_range: 0.6       # edited
+          raytrace_min_range: 0.7       # edited
           obstacle_max_range: 12.0     # Khoang cach toi da nhan dien vat can
-          obstacle_min_range: 0.5       # edited
+          obstacle_min_range: 0.1       # edited
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.55
+        cost_scaling_factor: 2.0
+        inflation_radius: 0.15
       always_send_full_costmap: True
 
 map_server:
