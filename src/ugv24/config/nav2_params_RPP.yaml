@@ -134,20 +134,20 @@ controller_server:
     FollowPath:
       plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
       desired_linear_vel: 0.3       # van toc mong muon
-      lookahead_dist: 0.8            # LAD
+      lookahead_dist: 0.7            # LAD
       min_lookahead_dist: 0.4        # LAD min
-      max_lookahead_dist: 1.2       # LAD max
+      max_lookahead_dist: 1.0       # LAD max
       lookahead_time: 1.0                           # 1.5
       rotate_to_heading_angular_vel: 0.25            
       transform_tolerance: 0.2                      # 0.1
       use_velocity_scaled_lookahead_dist: true       # Dieu chinh LAD theo van toc hay khong (true)
       min_approach_linear_velocity: 0.1              # vmin khi gan den muc tieu
-      approach_velocity_scaling_dist: 0.6             # khoang cach con lai de bat dau giam toc
+      approach_velocity_scaling_dist: 0.7             # khoang cach con lai de bat dau giam toc
       use_collision_detection: true                   # Su dung phat hien vat can hay khong
       max_allowed_time_to_collision_up_to_carrot: 1.0     # ------------- DIEU CHINH
       use_regulated_linear_velocity_scaling: true     # Dieu chinh van toc khi do cong lon (true)
       use_fixed_curvature_lookahead: false            # Co dinh LAD de tinh do cong
-      curvature_lookahead_dist: 0.8                   # LAD de xac dinh do cong
+      curvature_lookahead_dist: 0.7                   # LAD de xac dinh do cong
       use_cost_regulated_linear_velocity_scaling: true     # Dieu chinh van toc khi gan chuong ngai vat (true)
       regulated_linear_scaling_min_radius: 0.5              # Ban kinh quay vong nho nhat de ap dung dieu chinh
       regulated_linear_scaling_min_speed: 0.15              # Van toc nho nhat de ap dung dieu chinh
