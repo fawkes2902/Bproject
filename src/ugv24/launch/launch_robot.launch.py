@@ -144,9 +144,9 @@ def generate_launch_description():
         delayed_ackermann_drive_spawner,
         delayed_joint_broad_spawner,
         delayed_lidar,
-        delayed_laser_localization,
+        # delayed_laser_localization,
         delayed_odom_covariance,
         delayed_localization,
-        data_exporter_launch,
+        # data_exporter_launch,
         # rosbag_record,
     ])
